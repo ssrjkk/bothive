@@ -460,6 +460,7 @@
               <button onclick="copyBootCmd()" id="copy-boot-btn" class="hw-btn px-3 py-1 rounded text-[11px] font-bold">
                 [COPY COMMANDS]
               </button>
+              <span id="copy-boot-status" class="sr-only" aria-live="polite"></span>
             </div>
           </div>
         </div>
@@ -990,12 +991,26 @@
       document.getElementById('boot-terminal-content').innerHTML = BOOT_SNIPPETS[tab].html;
     }
 
-    function copyBootCmd() {
-      const cmd = BOOT_SNIPPETS[rackState.bootTab].raw;
-      if (navigator.clipboard) navigator.clipboard.writeText(cmd);
+    let copyBootResetTimer;
+    async function copyBootCmd() {
       const btn = document.getElementById('copy-boot-btn');
-      btn.textContent = '[✓ COPIED TO CLIPBOARD]';
-      setTimeout(() => { btn.textContent = '[COPY COMMANDS]'; }, 1800);
+      if (btn.getAttribute('aria-busy') === 'true') return;
+      const status = document.getElementById('copy-boot-status');
+      const cmd = BOOT_SNIPPETS[rackState.bootTab].raw;
+      clearTimeout(copyBootResetTimer);
+      status.textContent = '';
+      btn.setAttribute('aria-busy', 'true');
+      try {
+        await navigator.clipboard.writeText(cmd);
+        btn.textContent = '[✓ COPIED TO CLIPBOARD]';
+        status.textContent = 'Команды скопированы.';
+      } catch {
+        btn.textContent = '[NOT COPIED · SELECT COMMANDS ABOVE]';
+        status.textContent = 'Не удалось скопировать. Выделите команды выше вручную.';
+      } finally {
+        btn.removeAttribute('aria-busy');
+        copyBootResetTimer = setTimeout(() => { btn.textContent = '[COPY COMMANDS]'; }, 2400);
+      }
     }
 
     // 3. РЕНДЕРИНГ 8 ФИЗИЧЕСКИХ СЕРВЕРНЫХ БЛЕЙДОВ (2U)
