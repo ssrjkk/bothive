@@ -393,12 +393,16 @@
               </span>
             </div>
 
-            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06]">
-              Управляй флотом ботов на 8 платформах с надежностью серверной стойки.
+            <h1 class="font-sans text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+              Управляйте ботами на восьми платформах из одной панели.
             </h1>
 
             <p class="font-sans text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              <strong>BotHive</strong> позволяет регистрировать аккаунты и ботов для <strong>Telegram, Twitch, YouTube, Twitter/X, Discord, Slack, Bluesky</strong> и <strong>крипто-трейдинга на Binance</strong>. Каждое подключение, отключение и действие — это отказоустойчивая задача в очереди <strong>BullMQ (Redis)</strong>, исполняемая изолированным процессом платформы и наблюдаемая через <strong>Prometheus + Grafana</strong>.
+              <strong>BotHive</strong> разворачивается на вашем сервере. Он позволяет регистрировать аккаунты и ботов для <strong>Telegram, Twitch, YouTube, Twitter/X, Discord, Slack, Bluesky</strong> и <strong>крипто-трейдинга на Binance</strong>. Каждое подключение, отключение и действие — это отказоустойчивая задача в очереди <strong>BullMQ (Redis)</strong>, исполняемая изолированным процессом платформы и наблюдаемая через <strong>Prometheus + Grafana</strong>.
+            </p>
+
+            <p class="font-sans text-sm sm:text-base leading-relaxed text-[var(--text-primary)]">
+              <strong>Интерактивная симуляция.</strong> Кнопки на стойке меняют только демо в браузере: они не управляют запущенными воркерами или подключёнными аккаунтами.
             </p>
 
             <!-- Четыре аппаратных индикатора ключевых подсистем -->
@@ -475,7 +479,7 @@
                 </h2>
               </div>
               <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                Один процесс ОС на платформу. Нажми <strong class="text-[#FF5533]">[SIGKILL]</strong> на любом блейде — остальные 7 продолжат работу.
+                Один процесс ОС на платформу. Кнопка <strong class="text-[#FF5533]">[SIGKILL]</strong> показывает в симуляции, как изоляция удерживает сбой в пределах одного воркера.
               </p>
             </div>
 
@@ -1208,8 +1212,8 @@
                   ⚡ FIRE DUPLICATE WEBHOOKBURST
                 </button>
               </div>
-              <p class="font-sans text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                Каждое событие несет натуральный <code class="font-mono">eventId</code> платформы (message id, update id, tweet id) и штамп версии контракта (<code class="font-mono">v</code>). Воркер атомарно захватывает <code class="font-mono">eventId</code> в окне дедупликации Redis перед fan-out — повторная доставка от провайдера или фейловер воркера никогда не вызовет двойной прогон скрипта или вебхука.
+              <p class="font-sans text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                Воркер сохраняет идентификатор события <code class="font-mono">eventId</code> в Redis перед отправкой в скрипты и вебхуки. Если событие с тем же идентификатором приходит в пределах окна дедупликации, воркер пропускает повтор. Событие также несёт версию контракта (<code class="font-mono">v</code>).
               </p>
             </div>
             <div class="lg:col-span-5 vfd-screen rounded-lg p-4 text-xs space-y-2">
