@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
-import { Card, Row, Col, Empty, Badge, Typography, Space, Progress, theme, Skeleton } from 'antd';
+import {
+  Card,
+  Row,
+  Col,
+  Empty,
+  Badge,
+  Typography,
+  Space,
+  Progress,
+  theme,
+  Skeleton,
+  Alert,
+  Button,
+} from 'antd';
 import {
   RobotOutlined,
   CheckCircleOutlined,
@@ -21,7 +34,6 @@ import {
   Cell,
 } from 'recharts';
 import { api } from '../api';
-import { CountUp } from '../components/CountUp';
 import { ErrorState } from '../components/ErrorState';
 import { LevelTag, PlatformTag, platformHex, STATUS_META, LEVEL_META } from '../components/meta';
 import type { LogEntry } from '../types';
@@ -57,8 +69,8 @@ const statCards = (stats: Stats) => [
     title: 'Total Bots',
     value: stats.totalBots,
     icon: <RobotOutlined />,
-    color: '#6d5dfc',
-    tint: 'rgba(109,93,252,0.14)',
+    color: '#3eaa65',
+    tint: 'rgba(62,170,101,0.12)',
   },
   {
     title: 'Active Now',
@@ -79,8 +91,8 @@ const statCards = (stats: Stats) => [
     value: stats.totalScripts,
     suffix: `/ ${stats.enabledScripts} on`,
     icon: <CodeOutlined />,
-    color: '#a855f7',
-    tint: 'rgba(168,85,247,0.14)',
+    color: '#4e9b88',
+    tint: 'rgba(78,155,136,0.14)',
   },
   {
     title: 'Webhooks',
@@ -128,7 +140,7 @@ function StatCard({ card }: { card: ReturnType<typeof statCards>[number] }) {
             {card.title}
           </Typography.Text>
           <span className="bh-stat-value" style={{ color: token.colorText }}>
-            <CountUp value={card.value} />
+            {(card.value ?? 0).toLocaleString()}
             {card.suffix && <span className="bh-stat-suffix">{card.suffix}</span>}
           </span>
         </div>
@@ -178,7 +190,7 @@ function DashboardSkeleton() {
       </div>
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         {Array.from({ length: 7 }).map((_, i) => (
-          <Col xs={12} sm={8} lg={4} key={i}>
+          <Col xs={12} sm={8} xl={6} key={i}>
             <Card className="bh-card" variant="borderless">
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                 <Skeleton.Avatar active size={44} shape="square" style={{ borderRadius: 12 }} />
@@ -238,15 +250,16 @@ function Dashboard() {
       setUpdatedAt(new Date());
       return { stats, logs, workers };
     },
-    { intervalMs: 15_000, silentRefetch: true },
+    { intervalMs: 15_000, refetchLoading: true },
   );
 
   const stats = resource.data?.stats ?? null;
   const logs = resource.data?.logs ?? [];
   const workers = resource.data?.workers ?? [];
 
-  if (resource.loading) return <DashboardSkeleton />;
-  if (resource.error) return <ErrorState error={resource.error} onRetry={resource.reload} />;
+  if (resource.loading && !stats) return <DashboardSkeleton />;
+  if (resource.error && !stats)
+    return <ErrorState error={resource.error} onRetry={resource.reload} />;
   if (!stats) return null;
 
   const platformData = stats.byPlatform.map((p) => ({
@@ -261,16 +274,69 @@ function Dashboard() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
-        <span className="bh-live">
-          <span className="bh-dot bh-dot--pulse" style={{ background: '#16a34a' }} />
-          live · auto-refresh 15s · updated {updatedAt ? updatedAt.toLocaleTimeString() : '—'}
-        </span>
-      </div>
+      <section className="bh-rack-overview" aria-labelledby="rack-overview-title">
+        <div>
+          <p className="bh-rack-label">
+            <span aria-hidden="true" /> BH-8000 <span className="bh-rack-label-divider" /> Control
+            plane
+          </p>
+          <Typography.Title level={1} id="rack-overview-title">
+            Fleet overview
+          </Typography.Title>
+          <p>Bot activity, worker health and recent events in one place.</p>
+          <nav aria-label="Fleet shortcuts" className="bh-rack-shortcuts">
+            <a href="/bots">
+              Open bot fleet <span aria-hidden="true">→</span>
+            </a>
+            <a href="/logs">
+              Inspect logs <span aria-hidden="true">→</span>
+            </a>
+          </nav>
+        </div>
+        <div className="bh-rack-display">
+          <span className="bh-rack-display-label">WORKERS ONLINE</span>
+          <strong>
+            {aliveWorkers} <small>/ {workers.length}</small>
+          </strong>
+          <span className="bh-rack-display-status">
+            <span
+              className="bh-dot"
+              aria-hidden="true"
+              data-rack-state={resource.error ? 'stale' : 'live'}
+            />
+            {resource.error ? 'Stale snapshot' : 'Live · 15s refresh'}
+          </span>
+          <span className="bh-rack-display-time">
+            Updated {updatedAt ? updatedAt.toLocaleTimeString() : '—'}
+          </span>
+          <button
+            className="bh-rack-refresh"
+            type="button"
+            disabled={resource.loading}
+            onClick={() => void resource.reload()}
+          >
+            {resource.loading ? 'Refreshing…' : 'Refresh dashboard'}
+          </button>
+        </div>
+      </section>
+      {resource.error && (
+        <Alert
+          className="bh-rack-warning"
+          type="warning"
+          showIcon
+          title="Dashboard did not refresh"
+          description="Showing the last successful snapshot."
+          action={
+            <Button size="small" loading={resource.loading} onClick={resource.reload}>
+              Retry refresh
+            </Button>
+          }
+        />
+      )}
 
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         {statCards(stats).map((card) => (
-          <Col xs={12} sm={8} lg={4} key={card.title} className="bh-stat-col">
+          <Col xs={12} sm={8} xl={6} key={card.title} className="bh-stat-col">
             <StatCard card={card} />
           </Col>
         ))}
@@ -295,8 +361,8 @@ function Dashboard() {
                 <BarChart data={platformData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#9b6bff" />
-                      <stop offset="100%" stopColor="#6d5dfc" />
+                      <stop offset="0%" stopColor="#75c68b" />
+                      <stop offset="100%" stopColor="#1a683b" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
