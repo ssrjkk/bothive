@@ -260,8 +260,160 @@
        включали горизонтальный скролл всей страницы. */
     .grid > [class*="col-span"] { min-width: 0; }
     .vfd-screen { overflow-wrap: anywhere; }
+    .rack-skip {
+      position: fixed;
+      z-index: 60;
+      top: 8px;
+      left: 8px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #FFB000;
+      color: #111311;
+      transform: translateY(calc(-100% - 12px));
+    }
+    .rack-skip:focus { transform: none; }
+    #rack-main, #rack-main section[id], #quickstart-bay {
+      scroll-margin-top: var(--rack-anchor-offset, 8rem);
+    }
+    @media (max-width: 1279px) {
+      #rack-header { position: relative; }
+      #rack-main, #rack-main section[id], #quickstart-bay { scroll-margin-top: 12px; }
+    }
+    .rack-mobile-nav { display: none; width: 100%; }
+    .rack-mobile-nav summary,
+    .rack-section-links a,
+    .rack-entry-actions a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rack-mobile-nav summary {
+      cursor: pointer;
+      justify-content: space-between;
+      list-style: none;
+      color: var(--text-primary);
+      background: var(--chassis-bg);
+      border: 1px solid var(--border-bevel);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .rack-mobile-nav summary::-webkit-details-marker { display: none; }
+    .rack-nav-chevron { transition: transform 160ms ease; color: #87c58f; }
+    .rack-mobile-nav[open] .rack-nav-chevron { transform: rotate(180deg); }
+    .rack-section-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .rack-section-links a {
+      padding: 7px 9px;
+      border: 1px solid var(--border-bevel);
+      border-radius: 5px;
+      background: var(--faceplate-bg);
+      overflow-wrap: anywhere;
+    }
+    .rack-section-links a > span {
+      flex: none;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+    .rack-section-links a:hover,
+    .rack-section-links a[aria-current='location'] {
+      border-color: #549762;
+      color: var(--text-primary);
+    }
+    .rack-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rack-entry-actions a { padding: 8px 12px; font-size: 12px; font-weight: 700; }
+    #embedded-dash-sidebar button { min-height: 40px; }
+    .rack-demo-note {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      margin-bottom: 12px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .rack-demo-note strong { color: var(--text-primary); }
+    .rack-demo-note p { margin: 0; }
+    .rack-entry-actions a:focus-visible,
+    .rack-mobile-nav summary:focus-visible,
+    .rack-section-links a:focus-visible,
+    #rack-desktop-nav a:focus-visible,
+    #embedded-dash-frame button:focus-visible,
+    #unit-5u button:focus-visible {
+      outline: 2px solid #ffb000;
+      outline-offset: 2px;
+    }
+    .rack-boot-guide {
+      color: var(--text-secondary);
+      font: 13px/1.55 Inter, system-ui, sans-serif;
+    }
+    .rack-boot-guide a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+    .rack-boot-block { white-space: pre-wrap; overflow-wrap: anywhere; color: #c0efc0; }
+    #copy-boot-btn, #quickstart-bay [role='group'] button { min-height: 40px; }
+    @media (max-width: 639px) {
+      .rack-intro-title { font-size: clamp(24px, 6.8vw, 32px); }
+      #copy-boot-btn, #quickstart-bay [role='group'] button { min-height: 44px; }
+    }
+    .rack-unit-mark { flex: 0 0 40px; }
+    .rack-demo-short { display: none; }
+    #embedded-dash-frame[data-demo-theme='light'] {
+      background: #f4f6f4;
+      color: #233229;
+    }
+    #embedded-dash-frame[data-demo-theme='light'] .text-sky-400 { color: #155e75; }
+    #embedded-dash-frame[data-demo-theme='light'] .text-emerald-500 { color: #166534; }
+    #embedded-dash-frame[data-demo-theme='light'] .text-purple-400 { color: #6b21a8; }
+    #embedded-dash-frame[data-demo-theme='light'] #embedded-rbac-pill,
+    #embedded-dash-frame[data-demo-theme='light'] .rack-demo-ws {
+      color: #174b5b;
+      background: #e4f0f4;
+      border-color: #8db3bf;
+    }
+    #embedded-dash-frame[data-demo-theme='light'] .rack-demo-viewer-note {
+      color: #133f51;
+      background: #eaf4f7;
+    }
+    @media (max-width: 767px) {
+      #embedded-dash-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-bevel);
+        padding: 10px;
+      }
+      #embedded-dash-sidebar > * { margin: 0 !important; }
+      #embedded-dash-sidebar .rack-demo-heading { grid-column: 1 / -1; }
+      #embedded-dash-sidebar .rack-demo-details,
+      .rack-demo-full { display: none; }
+      .rack-demo-short { display: inline; }
+      #embedded-dash-sidebar button {
+        padding: 6px 8px;
+        min-height: 44px;
+        overflow-wrap: anywhere;
+      }
+    }
+    @media (max-width: 1279px) {
+      .rack-mobile-nav { display: block; }
+    }
+    @media (max-width: 639px) {
+      .rack-top-repo { display: none; }
+      .rack-section-links a, #embedded-dash-sidebar button { min-height: 44px; }
+      .rack-entry-actions a { justify-content: center; flex: 1 1 136px; }
+      .rack-chassis-switch { min-height: 36px; }
+    }
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
       .animate-pulse { animation: none !important; }
+      body, .rack-nav-chevron, #embedded-dash-frame { transition: none !important; }
     }
   </style>
 </head>
@@ -270,14 +422,15 @@
   <!-- =========================================================================
        RACK UNIT 1U: TOP TELEMETRY BUS & CHASSIS HEADER (STICKY CONSOLE BAR)
        ========================================================================= -->
-  <header class="sticky top-0 z-50 rack-unit border-b-2 border-[#0D0F0D]">
+  <a href="#rack-main" class="rack-skip">К содержанию</a>
+  <header id="rack-header" class="sticky top-0 z-50 rack-unit border-b-2 border-[#0D0F0D]">
     <!-- Верхняя узкая шина живых индикаторов состояния -->
     <div class="bg-[#090B09] text-[#A2B0A2] border-b border-[#252A25] px-3 sm:px-6 py-1.5 text-[11px]">
       <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-4">
           <span class="flex items-center gap-2 text-[#22FF66] font-semibold">
             <span class="led-dot led-green animate-pulse"></span>
-            GET /health/ready [200 OK · PG + REDIS]
+            ДЕМО · /health/ready [200 OK]
           </span>
           <span class="hidden sm:inline text-[#384238]">|</span>
           <span class="hidden sm:flex items-center gap-1.5">
@@ -296,10 +449,10 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <button onclick="toggleChassisFinish()" id="finish-btn" class="px-2.5 py-0.5 rounded bg-[#1A1F1A] hover:bg-[#262D26] text-[#E4E8E3] border border-[#3A423A] text-[10px] font-bold tracking-wider uppercase transition-colors">
+          <button onclick="toggleChassisFinish()" id="finish-btn" type="button" aria-label="Алюминиевое шасси" aria-pressed="false" class="rack-chassis-switch px-2.5 py-0.5 rounded bg-[#1A1F1A] hover:bg-[#262D26] text-[#E4E8E3] border border-[#3A423A] text-[10px] font-bold tracking-wider uppercase transition-colors">
             CHASSIS: ANODIZED GRAPHITE [SWITCH TO ALUMINUM]
           </button>
-          <a href="https://github.com/ssrjkk/bothive" target="_blank" rel="noreferrer" class="text-[#FFB000] hover:underline font-bold">
+          <a href="https://github.com/ssrjkk/bothive" target="_blank" rel="noreferrer" class="rack-top-repo text-[#FFB000] hover:underline font-bold">
             GITHUB: ssrjkk/bothive ↗
           </a>
         </div>
@@ -315,7 +468,7 @@
           <div class="rack-screw"></div>
         </div>
         <a href="#unit-2u" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded vfd-screen flex flex-col items-center justify-center border border-[#384538]">
+          <div class="rack-unit-mark w-10 h-10 rounded vfd-screen flex flex-col items-center justify-center border border-[#384538]">
             <span class="text-[9px] text-[#FFB000] leading-none">UNIT</span>
             <span class="text-xs font-bold text-[#22FF66] leading-tight">BH-8</span>
           </div>
@@ -332,7 +485,7 @@
       </div>
 
       <!-- Кнопки переключения по юнитам стойки (2U..6U) -->
-      <nav class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold">
+      <nav id="rack-desktop-nav" class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold" aria-label="Разделы стойки">
         <a href="#unit-2u" class="hw-btn px-3 py-1.5 rounded">[2U] 8 WORKER BLADES</a>
         <a href="#unit-3u" class="hw-btn px-3 py-1.5 rounded">[3U] CHAOS & RESILIENCE</a>
         <a href="#unit-4u" class="hw-btn px-3 py-1.5 rounded">[4U] NODE VM SANDBOX</a>
@@ -354,16 +507,28 @@
           <div class="rack-screw"></div>
         </div>
       </div>
+      <details id="rack-mobile-nav" class="rack-mobile-nav">
+        <summary>Разделы стойки <span class="rack-nav-chevron" aria-hidden="true">⌄</span></summary>
+        <nav class="rack-section-links" aria-label="Разделы стойки на телефоне">
+          <a href="#unit-2u"><span>2U</span> Воркеры</a>
+          <a href="#quickstart-bay"><span>SET</span> Быстрый старт</a>
+          <a href="#unit-3u"><span>3U</span> Отказоустойчивость</a>
+          <a href="#unit-4u"><span>4U</span> Песочница</a>
+          <a href="#unit-5u"><span>5U</span> Демо панели</a>
+          <a href="#unit-6u"><span>6U</span> Метрики и API</a>
+        </nav>
+      </details>
     </div>
   </header>
 
   <!-- ОСНОВНОЙ РЭКОВЫЙ ШКАФ (MAIN SERVER CABINET CONTAINER) -->
   <div class="max-w-[1440px] mx-auto px-2 sm:px-6 py-6 space-y-8">
+    <main id="rack-main" tabindex="-1" class="space-y-8">
 
     <!-- =======================================================================
          RACK UNIT 2U: HERO CONTROL PLANE & 8 HOT-SWAP WORKER BLADES
          ======================================================================= -->
-    <section id="unit-2u" class="rack-unit rounded-lg p-4 sm:p-6">
+    <section id="unit-2u" tabindex="-1" class="rack-unit rounded-lg p-4 sm:p-6">
       <!-- Верхняя планка юнита 2U с винтами и решеткой охлаждения -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border-bevel)]">
         <div class="flex items-center gap-3">
@@ -386,20 +551,25 @@
           <div class="rack-faceplate rounded-lg p-5 space-y-4">
             <div class="flex flex-wrap items-center gap-2 text-[11px]">
               <span class="px-2.5 py-0.5 rounded vfd-screen text-[#22FF66] font-bold">
-                ● ONE API · ONE QUEUE LAYER · ONE DASHBOARD · ONE SCRIPT ENGINE
+                ● SELF-HOSTED · 8 ПЛАТФОРМ
               </span>
               <span class="px-2 py-0.5 rounded vfd-screen text-[#00E5FF]">
                 TYPESCRIPT MONOREPO · 4 WORKSPACES
               </span>
             </div>
 
-            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06]">
-              Управляй флотом ботов на 8 платформах с надежностью серверной стойки.
+            <h1 class="rack-intro-title font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06]">
+              Управляйте ботами из одной панели
             </h1>
 
             <p class="font-sans text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              <strong>BotHive</strong> позволяет регистрировать аккаунты и ботов для <strong>Telegram, Twitch, YouTube, Twitter/X, Discord, Slack, Bluesky</strong> и <strong>крипто-трейдинга на Binance</strong>. Каждое подключение, отключение и действие — это отказоустойчивая задача в очереди <strong>BullMQ (Redis)</strong>, исполняемая изолированным процессом платформы и наблюдаемая через <strong>Prometheus + Grafana</strong>.
+              <strong>BotHive</strong> объединяет ботов, очереди задач и журнал событий. Поддерживает 8 платформ и разворачивается на вашем сервере.
             </p>
+
+            <nav class="rack-entry-actions" aria-label="Начать знакомство с BotHive">
+              <a href="#unit-5u" class="hw-btn-amber rounded">Попробовать демо <span aria-hidden="true">↓</span></a>
+              <a href="#quickstart-bay" class="hw-btn rounded">Команды запуска <span aria-hidden="true">↓</span></a>
+            </nav>
 
             <!-- Четыре аппаратных индикатора ключевых подсистем -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
@@ -427,28 +597,33 @@
           </div>
 
           <!-- VFD Терминал быстрого старта (3 режима из README) -->
-          <div id="quickstart-bay" class="rack-faceplate rounded-lg p-4 space-y-3">
+          <div id="quickstart-bay" tabindex="-1" aria-labelledby="rack-quickstart-title" class="rack-faceplate rounded-lg p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="led-dot led-amber"></span>
-                <span class="text-xs font-bold uppercase tracking-wider">DEPLOYMENT TERMINAL UNIT</span>
+                <h2 id="rack-quickstart-title" class="text-xs font-bold uppercase tracking-wider">Быстрый старт</h2>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px]" role="group" aria-label="Deployment mode">
+              <div class="flex flex-wrap gap-1.5 text-[11px]" role="group" aria-label="Режим запуска">
                 <button onclick="setBootTab('compose')" id="boot-tab-compose" type="button" aria-pressed="true" aria-controls="boot-terminal-content" class="hw-btn-amber px-2.5 py-1 rounded font-bold">
-                  1. Docker Compose
+                  Docker Compose
                 </button>
                 <button onclick="setBootTab('scale')" id="boot-tab-scale" type="button" aria-pressed="false" aria-controls="boot-terminal-content" class="hw-btn px-2.5 py-1 rounded">
-                  2. Scale &amp; Crypto
+                  Масштабирование
                 </button>
                 <button onclick="setBootTab('dev')" id="boot-tab-dev" type="button" aria-pressed="false" aria-controls="boot-terminal-content" class="hw-btn px-2.5 py-1 rounded">
-                  3. Local Dev &amp; Check
+                  Разработка
                 </button>
               </div>
             </div>
 
-            <div class="vfd-screen rounded-md p-4 text-xs space-y-1.5 overflow-x-auto" id="boot-terminal-content">
-              <!-- Заполняется через renderBootTerminal() -->
-            </div>
+            <p id="boot-mode-guide" class="rack-boot-guide" role="status">
+              Для первого запуска. Сначала подготовьте .env по инструкции, затем выполните команды.
+            </p>
+            <pre class="rack-boot-block vfd-screen rounded-md p-4 text-xs overflow-x-auto" id="boot-terminal-content" aria-label="Команды выбранного режима"></pre>
+            <p class="rack-boot-guide">
+              Команды только копируются. Настройка секретов и доступов описана в
+              <a href="https://github.com/ssrjkk/bothive/blob/main/README.ru.md">инструкции в репозитории</a>.
+            </p>
 
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
               <div class="flex flex-wrap gap-3">
@@ -458,7 +633,7 @@
                 <span>Grafana: <strong class="text-[var(--text-primary)]">:3001</strong></span>
               </div>
               <button onclick="copyBootCmd()" id="copy-boot-btn" class="hw-btn px-3 py-1 rounded text-[11px] font-bold">
-                [COPY COMMANDS]
+                Копировать команды
               </button>
               <span id="copy-boot-status" class="sr-only" aria-live="polite"></span>
             </div>
@@ -532,7 +707,7 @@
     <!-- =======================================================================
          RACK UNIT 3U: RESILIENCE & CHAOS FAULT INJECTION PATCH BAY
          ======================================================================= -->
-    <section id="unit-3u" class="rack-unit rounded-lg p-4 sm:p-6">
+    <section id="unit-3u" tabindex="-1" class="rack-unit rounded-lg p-4 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border-bevel)]">
         <div class="flex items-center gap-3">
           <div class="rack-screw"></div>
@@ -596,7 +771,7 @@
     <!-- =======================================================================
          RACK UNIT 4U: HARDENED NODE VM SCRIPT ENGINE & CRYPTO SAFETY CONSOLE
          ======================================================================= -->
-    <section id="unit-4u" class="rack-unit rounded-lg p-4 sm:p-6">
+    <section id="unit-4u" tabindex="-1" class="rack-unit rounded-lg p-4 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border-bevel)]">
         <div class="flex items-center gap-3">
           <div class="rack-screw"></div>
@@ -720,7 +895,7 @@
     <!-- =======================================================================
          RACK UNIT 5U: ADMIN DASHBOARD CRT/LCD CONSOLE PREVIEW (12 ROUTES + RBAC)
          ======================================================================= -->
-    <section id="unit-5u" class="rack-unit rounded-lg p-4 sm:p-6">
+    <section id="unit-5u" tabindex="-1" class="rack-unit rounded-lg p-4 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border-bevel)]">
         <div class="flex items-center gap-3">
           <div class="rack-screw"></div>
@@ -733,33 +908,39 @@
         <!-- Аппаратные переключатели RBAC роли и темы дашборда -->
         <div class="flex flex-wrap items-center gap-2.5 text-xs">
           <div class="flex items-center gap-1 bg-[#0E110E] p-1 rounded border border-[#2E352E]">
-            <button onclick="setDashRbac('admin')" id="rbac-btn-admin" class="px-2.5 py-1 rounded bg-[#22FF66] text-[#090C09] font-bold text-[11px]">
+            <button onclick="setDashRbac('admin')" id="rbac-btn-admin" type="button" aria-pressed="true" aria-controls="embedded-dash-viewport" class="px-2.5 py-1 rounded bg-[#22FF66] text-[#090C09] font-bold text-[11px]">
               DB ROLE: ADMIN
             </button>
-            <button onclick="setDashRbac('viewer')" id="rbac-btn-viewer" class="px-2.5 py-1 rounded text-[#98A198] hover:text-white text-[11px]">
+            <button onclick="setDashRbac('viewer')" id="rbac-btn-viewer" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="px-2.5 py-1 rounded text-[#98A198] hover:text-white text-[11px]">
               DB ROLE: VIEWER (FAIL-CLOSED)
             </button>
           </div>
 
-          <button onclick="toggleEmbeddedDashTheme()" id="dash-lcd-theme-btn" class="hw-btn px-3 py-1.5 rounded text-[11px] font-bold">
+          <button onclick="toggleEmbeddedDashTheme()" id="dash-lcd-theme-btn" type="button" aria-label="Светлый экран демо" aria-pressed="false" aria-controls="embedded-dash-frame" class="hw-btn px-3 py-1.5 rounded text-[11px] font-bold">
             LCD THEME: DARK [SWITCH TO LIGHT]
           </button>
           <div class="rack-screw"></div>
         </div>
       </div>
 
+      <aside class="rack-demo-note" aria-label="Как работает демо">
+        <strong>ДЕМО · ТЕСТОВЫЕ ДАННЫЕ</strong>
+        <p>Выберите раздел или смените роль Admin на Viewer. Консоль не подключена к вашим ботам и аккаунтам.</p>
+      </aside>
+      <p id="rack-demo-status" class="sr-only" role="status" aria-atomic="true"></p>
+
       <!-- Встроенный интерактивный экран админ-панели BotHive -->
-      <div id="embedded-dash-frame" class="rounded-lg border-2 border-[#2E352E] bg-[#0B0E11] text-slate-100 overflow-hidden shadow-2xl transition-colors">
+      <div id="embedded-dash-frame" data-demo-theme="dark" class="rounded-lg border-2 border-[#2E352E] bg-[#0B0E11] text-slate-100 overflow-hidden shadow-2xl transition-colors">
         <!-- Верхняя полоса состояния встроенного дашборда -->
         <div id="embedded-dash-topbar" class="px-4 py-2.5 bg-[#12161C] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-3">
             <span class="led-dot led-green"></span>
-            <span class="font-bold">http://localhost:80/dashboard</span>
+            <span class="font-bold">Локальное демо панели</span>
             <span class="text-[11px] opacity-60 hidden sm:inline">useApiResource unified loader · parsePage bounded pagination</span>
           </div>
           <div class="flex items-center gap-3 text-[11px]">
-            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              WS /ws/logs: STREAMING
+            <span class="rack-demo-ws px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              WS /ws/logs: SIMULATED
             </span>
             <span id="embedded-rbac-pill" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
               RBAC: admin (Resolved from DB per request)
@@ -770,36 +951,43 @@
         <div class="grid md:grid-cols-12 min-h-[390px]">
           <!-- Левое меню по разделам дашборда -->
           <div id="embedded-dash-sidebar" class="md:col-span-3 p-3.5 border-r border-slate-800 bg-[#0E1217] space-y-1 text-xs">
-            <div class="text-[10px] uppercase tracking-wider opacity-50 px-2 pb-1">Interactive Console Views</div>
-            <button onclick="setDashRoute('bots')" id="droute-bots" class="w-full text-left px-3 py-2 rounded font-bold bg-[#22FF66] text-slate-950">
-              01. Bots &amp; Fleet (?platform=&amp;q=)
+            <div class="rack-demo-heading text-[10px] uppercase tracking-wider opacity-70 px-2 pb-1">Разделы демо</div>
+            <button onclick="setDashRoute('bots')" id="droute-bots" aria-label="Боты" type="button" aria-pressed="true" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded font-bold bg-[#22FF66] text-slate-950">
+              <span class="rack-demo-full">01. Bots &amp; Fleet (?platform=&amp;q=)</span>
+              <span class="rack-demo-short" aria-hidden="true">Боты</span>
             </button>
-            <button onclick="setDashRoute('accounts')" id="droute-accounts" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
-              02. Accounts (AES-256-GCM)
+            <button onclick="setDashRoute('accounts')" id="droute-accounts" aria-label="Аккаунты" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
+              <span class="rack-demo-full">02. Accounts (AES-256-GCM)</span>
+              <span class="rack-demo-short" aria-hidden="true">Аккаунты</span>
             </button>
-            <button onclick="setDashRoute('queues')" id="droute-queues" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
-              03. Queues &amp; Dead-Letter (DLQ)
+            <button onclick="setDashRoute('queues')" id="droute-queues" aria-label="Очереди" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
+              <span class="rack-demo-full">03. Queues &amp; Dead-Letter (DLQ)</span>
+              <span class="rack-demo-short" aria-hidden="true">Очереди</span>
             </button>
-            <button onclick="setDashRoute('events')" id="droute-events" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
-              04. Event Store &amp; Replay
+            <button onclick="setDashRoute('events')" id="droute-events" aria-label="События" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
+              <span class="rack-demo-full">04. Event Store &amp; Replay</span>
+              <span class="rack-demo-short" aria-hidden="true">События</span>
             </button>
-            <button onclick="setDashRoute('webhooks')" id="droute-webhooks" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
-              05. Webhooks (HMAC + SSRF)
+            <button onclick="setDashRoute('webhooks')" id="droute-webhooks" aria-label="Вебхуки" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
+              <span class="rack-demo-full">05. Webhooks (HMAC + SSRF)</span>
+              <span class="rack-demo-short" aria-hidden="true">Вебхуки</span>
             </button>
-            <button onclick="setDashRoute('logs')" id="droute-logs" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
-              06. Live Logs (/ws/logs + CSV)
+            <button onclick="setDashRoute('logs')" id="droute-logs" aria-label="Логи" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
+              <span class="rack-demo-full">06. Live Logs (/ws/logs + CSV)</span>
+              <span class="rack-demo-short" aria-hidden="true">Логи</span>
             </button>
-            <button onclick="setDashRoute('settings')" id="droute-settings" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
-              07. Backups &amp; Key Rotation
+            <button onclick="setDashRoute('settings')" id="droute-settings" aria-label="Настройки" type="button" aria-pressed="false" aria-controls="embedded-dash-viewport" class="w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85">
+              <span class="rack-demo-full">07. Backups &amp; Key Rotation</span>
+              <span class="rack-demo-short" aria-hidden="true">Настройки</span>
             </button>
 
-            <div class="pt-3 px-2 text-[10px] opacity-55 leading-relaxed border-t border-slate-800/80 mt-2">
+            <div class="rack-demo-details pt-3 px-2 text-[10px] opacity-55 leading-relaxed border-t border-slate-800/80 mt-2">
               All 12 routes included: Sign in · Overview · Bots · Bot editor · Accounts · Users · Scripts · Queues · Webhooks · Events · Logs · Settings
             </div>
           </div>
 
           <!-- Основной экран выбранного роута дашборда -->
-          <div class="md:col-span-9 p-5" id="embedded-dash-viewport">
+          <div class="md:col-span-9 p-5" id="embedded-dash-viewport" role="region" aria-label="Содержимое выбранного раздела демо">
             <!-- Рендерится динамически через renderEmbeddedDashboard() -->
           </div>
         </div>
@@ -809,7 +997,7 @@
     <!-- =======================================================================
          RACK UNIT 6U: PROMETHEUS TELEMETRY MATRIX, 22 ALERTS, API & ENV EXPLORER
          ======================================================================= -->
-    <section id="unit-6u" class="rack-unit rounded-lg p-4 sm:p-6">
+    <section id="unit-6u" tabindex="-1" class="rack-unit rounded-lg p-4 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border-bevel)]">
         <div class="flex items-center gap-3">
           <div class="rack-screw"></div>
@@ -874,6 +1062,8 @@
       </div>
     </section>
 
+    </main>
+
     <!-- НИЖНЯЯ ЗАГЛУШКА СТОЙКИ (RACK FOOTER PLATE) -->
     <footer class="rack-unit rounded-lg p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div class="flex items-center gap-3">
@@ -892,8 +1082,47 @@
         <div class="rack-screw"></div>
       </div>
     </footer>
-
   </div>
+
+  <script>
+    (function () {
+      const header = document.getElementById('rack-header');
+      const syncAnchorOffset = () => {
+        document.documentElement.style.setProperty('--rack-anchor-offset', Math.ceil(header.getBoundingClientRect().height + 12) + 'px');
+      };
+      syncAnchorOffset();
+      if (typeof ResizeObserver === 'function') new ResizeObserver(syncAnchorOffset).observe(header);
+      window.addEventListener('resize', syncAnchorOffset, { passive: true });
+
+      const menu = document.getElementById('rack-mobile-nav');
+      const desktopNav = document.getElementById('rack-desktop-nav');
+      const syncCurrent = () => {
+        for (const link of document.querySelectorAll('#rack-mobile-nav a, #rack-desktop-nav a')) {
+          if (location.hash === link.hash) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      };
+      syncCurrent();
+      addEventListener('hashchange', syncCurrent);
+      for (const nav of [menu, desktopNav]) {
+        nav.addEventListener('click', (event) => {
+          const link = event.target.closest('a[href^="#"]');
+          if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+              event.ctrlKey || event.shiftKey || event.altKey) return;
+          const target = document.getElementById(link.hash.slice(1));
+          if (!target) return;
+          if (nav === menu) menu.open = false;
+          target.focus({ preventScroll: true });
+        });
+      }
+      menu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.open) {
+          menu.open = false;
+          menu.querySelector('summary').focus();
+        }
+      });
+    })();
+  </script>
 
   <!-- =========================================================================
        ПОЛНАЯ ИНТЕРАКТИВНАЯ ЛОГИКА АППАРАТНОЙ КОНСОЛИ BOTHIVE
@@ -928,9 +1157,9 @@
         { id: 'workers-crypto', slot: '08', name: 'Crypto / Binance', adapter: 'EVM Wallet + Spot Strategy', status: 'online', score: 100, depth: 1, optIn: true }
       ],
       proxies: [
-        { id: 'prx_eu_socks5_01', url: 'socks5://185.22.14.9:1080', type: 'SOCKS5', priority: 1, score: 100, status: 'ACTIVE (INJECTED)' },
-        { id: 'prx_us_http_02', url: 'http://45.12.88.210:8080', type: 'HTTP', priority: 1, score: 96, status: 'ROUND-ROBIN STANDBY' },
-        { id: 'prx_nl_socks5_03', url: 'socks5://91.201.4.18:1080', type: 'SOCKS5', priority: 2, score: 42, status: '30s COOLDOWN (DECAYED)' }
+        { id: 'prx_eu_socks5_01', url: 'socks5://192.0.2.11:1080', type: 'SOCKS5', priority: 1, score: 100, status: 'ACTIVE (INJECTED)' },
+        { id: 'prx_us_http_02', url: 'http://198.51.100.12:8080', type: 'HTTP', priority: 1, score: 96, status: 'ROUND-ROBIN STANDBY' },
+        { id: 'prx_nl_socks5_03', url: 'socks5://203.0.113.13:1080', type: 'SOCKS5', priority: 2, score: 42, status: '30s COOLDOWN (DECAYED)' }
       ]
     };
 
@@ -939,6 +1168,7 @@
       rackState.aluminumFinish = !rackState.aluminumFinish;
       document.body.classList.toggle('aluminum-mode', rackState.aluminumFinish);
       const btn = document.getElementById('finish-btn');
+      btn.setAttribute('aria-pressed', String(rackState.aluminumFinish));
       btn.textContent = rackState.aluminumFinish
         ? 'CHASSIS: BRUSHED ALUMINUM [SWITCH TO GRAPHITE]'
         : 'CHASSIS: ANODIZED GRAPHITE [SWITCH TO ALUMINUM]';
@@ -947,41 +1177,22 @@
     // 2. ТЕРМИНАЛ БЫСТРОГО СТАРТА (2U)
     const BOOT_SNIPPETS = {
       compose: {
-        raw: `cp .env.example .env\ndocker compose up -d --build\nnpx prisma db seed`,
-        html: `
-          <div class="text-[#789078]"># 1. Prepare secrets (ENCRYPTION_KEY, PASSWORD_PEPPER, JWT_SECRET)</div>
-          <div><span class="text-[#FFB000] font-bold">$</span> cp .env.example .env</div>
-          <div class="text-[#789078] pt-1"># 2. Start Postgres, Redis, Fastify API, 4 platform workers, Dashboard, Prometheus &amp; Grafana</div>
-          <div><span class="text-[#FFB000] font-bold">$</span> docker compose up -d --build</div>
-          <div class="text-[#789078] pt-1"># 3. Seed first admin user (admin@botfarm.local / admin123 — change it!)</div>
-          <div><span class="text-[#22FF66] font-bold">$</span> npx prisma db seed</div>
-        `
+        raw: `docker compose up -d --build\nnpx prisma db seed`,
+        guide: 'Для первого запуска. Подготовьте .env и заполните свои секреты по инструкции. После seed смените демо-пароль администратора.'
       },
       scale: {
-        raw: `docker compose up -d --scale workers-telegram=3\ndocker compose --profile crypto up -d workers-crypto`,
-        html: `
-          <div class="text-[#789078]"># Scale any platform worker process independently across hosts/cores</div>
-          <div><span class="text-[#FFB000] font-bold">$</span> docker compose up -d --scale workers-telegram=3</div>
-          <div class="text-[#789078] pt-1"># Explicitly opt-in to the 8th worker: Binance crypto trading adapter (off by default)</div>
-          <div><span class="text-[#00E5FF] font-bold">$</span> docker compose --profile crypto up -d workers-crypto</div>
-          <div class="text-[#789078] pt-1"># Verify Alertmanager active rules after deploy</div>
-          <div><span class="text-[#22FF66] font-bold">$</span> curl -s localhost:9093/api/v2/alerts</div>
-        `
+        raw: `docker compose up -d --scale workers-telegram=3\ndocker compose ps workers-telegram`,
+        guide: 'Для уже запущенного стека. Пример увеличивает число Telegram-воркеров до трёх и показывает их состояние.'
       },
       dev: {
         raw: `npm install\ndocker compose up -d postgres redis\nnpm run dev\nnpm run check`,
-        html: `
-          <div class="text-[#789078]"># Start infra containers only, run workspaces (api + workers + dashboard) in dev mode</div>
-          <div><span class="text-[#FFB000] font-bold">$</span> npm install &amp;&amp; docker compose up -d postgres redis</div>
-          <div><span class="text-[#FFB000] font-bold">$</span> npm run dev</div>
-          <div class="text-[#789078] pt-1"># Run full CI check: ESLint + TypeScript build + typecheck (sources &amp; tests) + 700+ Vitest</div>
-          <div><span class="text-[#22FF66] font-bold">$</span> npm run check &amp;&amp; npm run coverage</div>
-        `
+        guide: 'Для разработки. В Docker запускаются PostgreSQL и Redis, приложение работает локально; последняя команда запускает проверки.'
       }
     };
 
     function setBootTab(tab) {
       rackState.bootTab = tab;
+      clearTimeout(copyBootResetTimer);
       ['compose', 'scale', 'dev'].forEach(t => {
         const el = document.getElementById('boot-tab-' + t);
         el.setAttribute('aria-pressed', String(t === tab));
@@ -989,7 +1200,10 @@
           ? 'hw-btn-amber px-2.5 py-1 rounded font-bold'
           : 'hw-btn px-2.5 py-1 rounded';
       });
-      document.getElementById('boot-terminal-content').innerHTML = BOOT_SNIPPETS[tab].html;
+      document.getElementById('boot-terminal-content').textContent = BOOT_SNIPPETS[tab].raw;
+      document.getElementById('boot-mode-guide').textContent = BOOT_SNIPPETS[tab].guide;
+      document.getElementById('copy-boot-status').textContent = '';
+      document.getElementById('copy-boot-btn').textContent = 'Копировать команды';
     }
 
     let copyBootResetTimer;
@@ -997,20 +1211,25 @@
       const btn = document.getElementById('copy-boot-btn');
       if (btn.getAttribute('aria-busy') === 'true') return;
       const status = document.getElementById('copy-boot-status');
-      const cmd = BOOT_SNIPPETS[rackState.bootTab].raw;
+      const tab = rackState.bootTab;
+      const cmd = BOOT_SNIPPETS[tab].raw;
       clearTimeout(copyBootResetTimer);
       status.textContent = '';
       btn.setAttribute('aria-busy', 'true');
       try {
         await navigator.clipboard.writeText(cmd);
-        btn.textContent = '[✓ COPIED TO CLIPBOARD]';
+        if (tab !== rackState.bootTab) return;
+        btn.textContent = 'Команды скопированы';
         status.textContent = 'Команды скопированы.';
       } catch {
-        btn.textContent = '[NOT COPIED · SELECT COMMANDS ABOVE]';
+        if (tab !== rackState.bootTab) return;
+        btn.textContent = 'Не скопировалось. Выделите команды выше';
         status.textContent = 'Не удалось скопировать. Выделите команды выше вручную.';
       } finally {
         btn.removeAttribute('aria-busy');
-        copyBootResetTimer = setTimeout(() => { btn.textContent = '[COPY COMMANDS]'; }, 2400);
+        if (tab === rackState.bootTab) {
+          copyBootResetTimer = setTimeout(() => { btn.textContent = 'Копировать команды'; }, 2400);
+        }
       }
     }
 
@@ -1497,6 +1716,9 @@ if (price < 2850 && usdt >= 50) {
     // 6. ВСТРОЕННАЯ КОНСОЛЬ ADMIN DASHBOARD (5U: 12 РОУТОВ + LIGHT/DARK + DB RBAC)
     function setDashRbac(role) {
       rackState.dashRbacRole = role;
+      document.getElementById('rbac-btn-admin').setAttribute('aria-pressed', String(role === 'admin'));
+      document.getElementById('rbac-btn-viewer').setAttribute('aria-pressed', String(role === 'viewer'));
+      document.getElementById('rack-demo-status').textContent = 'Роль в демо: ' + (role === 'admin' ? 'Admin' : 'Viewer, только чтение');
       document.getElementById('rbac-btn-admin').className = role === 'admin'
         ? 'px-2.5 py-1 rounded bg-[#22FF66] text-[#090C09] font-bold text-[11px]'
         : 'px-2.5 py-1 rounded text-[#98A198] hover:text-white text-[11px]';
@@ -1521,6 +1743,8 @@ if (price < 2850 && usdt >= 50) {
       const topbar = document.getElementById('embedded-dash-topbar');
       const sidebar = document.getElementById('embedded-dash-sidebar');
       const btn = document.getElementById('dash-lcd-theme-btn');
+      btn.setAttribute('aria-pressed', String(!rackState.dashThemeDark));
+      frame.dataset.demoTheme = rackState.dashThemeDark ? 'dark' : 'light';
 
       if (rackState.dashThemeDark) {
         frame.className = 'rounded-lg border-2 border-[#2E352E] bg-[#0B0E11] text-slate-100 overflow-hidden shadow-2xl transition-colors';
@@ -1540,11 +1764,14 @@ if (price < 2850 && usdt >= 50) {
       rackState.dashRoute = route;
       ['bots', 'accounts', 'queues', 'events', 'webhooks', 'logs', 'settings'].forEach(r => {
         const el = document.getElementById('droute-' + r);
+        el.setAttribute('aria-pressed', String(r === route));
         el.className = r === route
           ? 'w-full text-left px-3 py-2 rounded font-bold bg-[#22FF66] text-slate-950'
           : 'w-full text-left px-3 py-2 rounded hover:bg-slate-500/10 opacity-85';
       });
       renderEmbeddedDashboard();
+      document.getElementById('rack-demo-status').textContent =
+        'Раздел демо: ' + document.getElementById('droute-' + route).getAttribute('aria-label');
     }
 
     function renderEmbeddedDashboard() {
@@ -1555,7 +1782,7 @@ if (price < 2850 && usdt >= 50) {
         : 'bg-slate-50 border-slate-200';
 
       const viewerBanner = isViewer ? `
-        <div class="mb-4 p-3 rounded border border-sky-500/40 bg-sky-500/10 text-sky-400 text-xs">
+        <div class="rack-demo-viewer-note mb-4 p-3 rounded border border-sky-500/40 bg-sky-500/10 text-sky-400 text-xs">
           <strong>RBAC FAIL-CLOSED MODE (viewer):</strong> Роль пользователя перечитывается из PostgreSQL на каждом HTTP-запросе и WebSocket-коннекте. Все мутирующие операции (Start/Stop, Script Save, DLQ Replay, Backup Import) заблокированы.
         </div>
       ` : '';
@@ -1680,7 +1907,7 @@ if (price < 2850 && usdt >= 50) {
             <span class="text-xs opacity-65">Stream cap: 500 · CSV export cap: 50,000 rows</span>
           </div>
           <div class="vfd-screen rounded p-3.5 text-xs space-y-1 font-mono">
-            <div class="text-[#22FF66]">[19:58:01] INFO  workers-telegram  Connected bot tg_support_cluster via proxy socks5://185.22.14.9:1080</div>
+            <div class="text-[#22FF66]">[19:58:01] INFO  workers-telegram  Connected bot tg_support_cluster via proxy socks5://192.0.2.11:1080</div>
             <div class="text-[#00E5FF]">[19:58:02] EVENT workers-twitch    Processed eventId=tw_raid_8821 (contract v1) in 18ms</div>
             <div class="text-[#FFB000]">[19:58:04] WARN  proxy-pool        Proxy prx_nl_socks5_03 entered 30s cooldown (health score: 42)</div>
           </div>
