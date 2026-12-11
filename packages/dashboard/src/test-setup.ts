@@ -8,12 +8,12 @@ vi.stubEnv('VITE_API_URL', '/api');
 const messageApi = { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() };
 
 vi.mock('antd', () => {
-  const Alert = ({ message, description, type, showIcon, action, style }: any) =>
+  const Alert = ({ title, message, description, type, showIcon, action, style }: any) =>
     React.createElement(
       'div',
       { 'data-testid': `alert-${type}`, style, role: 'alert' },
       showIcon && React.createElement('span', { 'data-testid': 'alert-icon' }),
-      React.createElement('span', { 'data-testid': 'alert-message' }, message),
+      React.createElement('span', { 'data-testid': 'alert-message' }, title ?? message),
       description &&
         React.createElement('span', { 'data-testid': 'alert-description' }, description),
       action && React.createElement('span', { 'data-testid': 'alert-action' }, action),
