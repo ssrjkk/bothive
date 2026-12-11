@@ -51,6 +51,7 @@ function Queues() {
   const [auto, setAuto] = useState(true);
   const [replaying, setReplaying] = useState<string | null>(null);
   const [replayingAll, setReplayingAll] = useState(false);
+  const [replayError, setReplayError] = useState<string | null>(null);
 
   const data = useApiResource(
     async () => {
@@ -84,28 +85,28 @@ function Queues() {
   const failedTotal = failedJobs.length;
   const dlqTotal = dlqJobs.length;
 
+  const replay = async (path: string, summary: string) => {
+    setReplayError(null);
+    try {
+      await api.post(path);
+    } catch (error) {
+      setReplayError(error instanceof Error ? `${summary}: ${error.message}` : summary);
+    } finally {
+      // A stale job may already be gone; a failed batch can still have replayed some jobs.
+      await data.reload();
+    }
+  };
+
   const replayDlq = async (job: DeadLetterJob) => {
     setReplaying(job.id);
-    try {
-      await api.post(`/queues/dead-letter/${job.platform}/${job.id}/replay`);
-      data.reload();
-    } catch {
-      /* surfaced via the table state refresh */
-    } finally {
-      setReplaying(null);
-    }
+    await replay(`/queues/dead-letter/${job.platform}/${job.id}/replay`, 'Could not replay job');
+    setReplaying(null);
   };
 
   const replayAllDlq = async () => {
     setReplayingAll(true);
-    try {
-      await api.post('/queues/dead-letter/replay-all');
-      data.reload();
-    } catch {
-      /* surfaced via the table state refresh */
-    } finally {
-      setReplayingAll(false);
-    }
+    await replay('/queues/dead-letter/replay-all', 'Could not replay all jobs');
+    setReplayingAll(false);
   };
 
   const summaryCards = [
@@ -318,12 +319,20 @@ function Queues() {
           }
           extra={
             dlqTotal > 0 && (
-              <Button size="small" onClick={replayAllDlq} loading={replayingAll}>
+              <Button
+                size="small"
+                onClick={replayAllDlq}
+                loading={replayingAll}
+                disabled={replaying !== null}
+              >
                 Replay all
               </Button>
             )
           }
         >
+          {replayError && (
+            <Alert type="error" showIcon title={replayError} style={{ marginBottom: 16 }} />
+          )}
           {dlqTotal === 0 ? (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -416,6 +425,7 @@ function Queues() {
                       type="text"
                       icon={<RollbackOutlined />}
                       loading={replaying === job.id}
+                      disabled={replayingAll || replaying !== null}
                       onClick={() => replayDlq(job)}
                     >
                       Replay
