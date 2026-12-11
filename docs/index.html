@@ -260,7 +260,27 @@
        включали горизонтальный скролл всей страницы. */
     .grid > [class*="col-span"] { min-width: 0; }
     .vfd-screen { overflow-wrap: anywhere; }
+    .rack-skip {
+      position: fixed;
+      z-index: 60;
+      top: 8px;
+      left: 8px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #FFB000;
+      color: #111311;
+      transform: translateY(calc(-100% - 12px));
+    }
+    .rack-skip:focus { transform: none; }
+    #rack-main, #rack-main section[id], #quickstart-bay {
+      scroll-margin-top: var(--rack-anchor-offset, 8rem);
+    }
+    @media (max-width: 767px) {
+      #rack-header { position: relative; }
+      #rack-main, #rack-main section[id], #quickstart-bay { scroll-margin-top: 12px; }
+    }
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
       .animate-pulse { animation: none !important; }
     }
   </style>
@@ -270,7 +290,8 @@
   <!-- =========================================================================
        RACK UNIT 1U: TOP TELEMETRY BUS & CHASSIS HEADER (STICKY CONSOLE BAR)
        ========================================================================= -->
-  <header class="sticky top-0 z-50 rack-unit border-b-2 border-[#0D0F0D]">
+  <a href="#rack-main" class="rack-skip">К содержанию</a>
+  <header id="rack-header" class="sticky top-0 z-50 rack-unit border-b-2 border-[#0D0F0D]">
     <!-- Верхняя узкая шина живых индикаторов состояния -->
     <div class="bg-[#090B09] text-[#A2B0A2] border-b border-[#252A25] px-3 sm:px-6 py-1.5 text-[11px]">
       <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -332,7 +353,7 @@
       </div>
 
       <!-- Кнопки переключения по юнитам стойки (2U..6U) -->
-      <nav class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold">
+      <nav class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold" aria-label="Разделы стойки">
         <a href="#unit-2u" class="hw-btn px-3 py-1.5 rounded">[2U] 8 WORKER BLADES</a>
         <a href="#unit-3u" class="hw-btn px-3 py-1.5 rounded">[3U] CHAOS & RESILIENCE</a>
         <a href="#unit-4u" class="hw-btn px-3 py-1.5 rounded">[4U] NODE VM SANDBOX</a>
@@ -359,6 +380,7 @@
 
   <!-- ОСНОВНОЙ РЭКОВЫЙ ШКАФ (MAIN SERVER CABINET CONTAINER) -->
   <div class="max-w-[1440px] mx-auto px-2 sm:px-6 py-6 space-y-8">
+    <main id="rack-main" tabindex="-1" class="space-y-8">
 
     <!-- =======================================================================
          RACK UNIT 2U: HERO CONTROL PLANE & 8 HOT-SWAP WORKER BLADES
@@ -874,6 +896,8 @@
       </div>
     </section>
 
+    </main>
+
     <!-- НИЖНЯЯ ЗАГЛУШКА СТОЙКИ (RACK FOOTER PLATE) -->
     <footer class="rack-unit rounded-lg p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div class="flex items-center gap-3">
@@ -892,8 +916,19 @@
         <div class="rack-screw"></div>
       </div>
     </footer>
-
   </div>
+
+  <script>
+    (function () {
+      const header = document.getElementById('rack-header');
+      const syncAnchorOffset = () => {
+        document.documentElement.style.setProperty('--rack-anchor-offset', Math.ceil(header.getBoundingClientRect().height + 12) + 'px');
+      };
+      syncAnchorOffset();
+      if (typeof ResizeObserver === 'function') new ResizeObserver(syncAnchorOffset).observe(header);
+      window.addEventListener('resize', syncAnchorOffset, { passive: true });
+    })();
+  </script>
 
   <!-- =========================================================================
        ПОЛНАЯ ИНТЕРАКТИВНАЯ ЛОГИКА АППАРАТНОЙ КОНСОЛИ BOTHIVE
