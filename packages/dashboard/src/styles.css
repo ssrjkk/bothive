@@ -1279,3 +1279,134 @@ html[data-theme='dark'] .bh-card:hover:not(.bh-stat-card):not(.bh-worker-card) {
 .bh-page-sub {
   animation: bh-fadein 0.3s ease both;
 }
+
+/* Bot fleet: maintain the same controls on table and compact rows. */
+.bh-bots-warning {
+  margin-bottom: 16px;
+}
+.bh-bots-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 96px;
+}
+.bh-bot-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.8fr) minmax(130px, 1fr) minmax(130px, 1fr) auto;
+  gap: 8px;
+}
+.bh-bot-filters > * {
+  min-width: 0;
+}
+.bh-bot-results {
+  margin-block: 14px;
+}
+.bh-bot-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.bh-bot-link:hover,
+.bh-bot-link:focus-visible {
+  text-decoration-color: currentColor;
+}
+.bh-bot-link .bh-dot {
+  flex-shrink: 0;
+}
+.bh-bot-link > span:last-child,
+.bh-bot-row-meta {
+  overflow-wrap: anywhere;
+}
+.bh-bot-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.bh-bot-row {
+  min-width: 0;
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 13px;
+}
+.bh-bot-row-top,
+.bh-bot-row-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bh-bot-row-top {
+  justify-content: space-between;
+}
+.bh-bot-row-meta {
+  margin-block: 8px 12px;
+}
+.bh-bot-row .bh-bot-actions .ant-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+.bh-bot-row-meta .ant-typography,
+.bh-bot-results .ant-typography,
+.bh-bot-filters .ant-input::placeholder,
+.bh-bot-filters .ant-select-placeholder {
+  color: #585e73;
+}
+html[data-theme='dark'] .bh-bot-row-meta .ant-typography,
+html[data-theme='dark'] .bh-bot-results .ant-typography,
+html[data-theme='dark'] .bh-bot-filters .ant-input::placeholder,
+html[data-theme='dark'] .bh-bot-filters .ant-select-placeholder {
+  color: #b7bed2;
+}
+@media (max-width: 640px) {
+  .bh-bots-panel > .ant-card-body {
+    padding: 14px;
+  }
+  .bh-bot-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bh-bot-filters .ant-input-search,
+  .bh-bot-filters > .ant-btn {
+    grid-column: 1 / -1;
+  }
+  .bh-bot-filters > .ant-btn {
+    justify-self: end;
+  }
+}
+
+.bh-config-editor {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (min-width: 992px) {
+  html:has(.bh-app) {
+    scroll-padding-block-start: 80px;
+  }
+}
+
+@media (max-width: 991px) {
+  /* Do not let the header cover controls after keyboard or route navigation. */
+  .bh-header {
+    position: relative;
+    padding-inline: 16px;
+  }
+
+  .bh-header .bh-api-dot {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .bh-page-sub {
+    display: none;
+  }
+}
