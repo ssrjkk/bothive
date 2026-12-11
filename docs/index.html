@@ -433,14 +433,14 @@
                 <span class="led-dot led-amber"></span>
                 <span class="text-xs font-bold uppercase tracking-wider">DEPLOYMENT TERMINAL UNIT</span>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px]">
-                <button onclick="setBootTab('compose')" id="boot-tab-compose" class="hw-btn-amber px-2.5 py-1 rounded font-bold">
+              <div class="flex flex-wrap gap-1.5 text-[11px]" role="group" aria-label="Deployment mode">
+                <button onclick="setBootTab('compose')" id="boot-tab-compose" type="button" aria-pressed="true" aria-controls="boot-terminal-content" class="hw-btn-amber px-2.5 py-1 rounded font-bold">
                   1. Docker Compose
                 </button>
-                <button onclick="setBootTab('scale')" id="boot-tab-scale" class="hw-btn px-2.5 py-1 rounded">
+                <button onclick="setBootTab('scale')" id="boot-tab-scale" type="button" aria-pressed="false" aria-controls="boot-terminal-content" class="hw-btn px-2.5 py-1 rounded">
                   2. Scale &amp; Crypto
                 </button>
-                <button onclick="setBootTab('dev')" id="boot-tab-dev" class="hw-btn px-2.5 py-1 rounded">
+                <button onclick="setBootTab('dev')" id="boot-tab-dev" type="button" aria-pressed="false" aria-controls="boot-terminal-content" class="hw-btn px-2.5 py-1 rounded">
                   3. Local Dev &amp; Check
                 </button>
               </div>
@@ -983,6 +983,7 @@
       rackState.bootTab = tab;
       ['compose', 'scale', 'dev'].forEach(t => {
         const el = document.getElementById('boot-tab-' + t);
+        el.setAttribute('aria-pressed', String(t === tab));
         el.className = t === tab
           ? 'hw-btn-amber px-2.5 py-1 rounded font-bold'
           : 'hw-btn px-2.5 py-1 rounded';
