@@ -22,7 +22,7 @@ import {
   DeleteOutlined,
   RobotOutlined,
 } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { PageHeader } from '../components/PageHeader';
 import { ErrorState } from '../components/ErrorState';
@@ -56,7 +56,6 @@ function Bots() {
   const [search, setSearch] = useState('');
   const [platformFilter, setPlatformFilter] = useState<string | undefined>();
   const [statusFilter, setStatusFilter] = useState<string | undefined>();
-  const navigate = useNavigate();
   const selectedPlatform = Form.useWatch('platform', form);
 
   const fetchAccounts = () => {
@@ -127,8 +126,8 @@ function Bots() {
       dataIndex: 'name',
       key: 'name',
       render: (name: string, record: Bot) => (
-        <a
-          onClick={() => navigate(`/bots/${record.id}`)}
+        <Link
+          to={`/bots/${record.id}`}
           style={{ fontWeight: 600, color: token.colorText }}
         >
           <span
@@ -136,7 +135,7 @@ function Bots() {
             style={{ background: platformHex(record.platform), marginRight: 8, verticalAlign: 1 }}
           />
           {name}
-        </a>
+        </Link>
       ),
     },
     {
