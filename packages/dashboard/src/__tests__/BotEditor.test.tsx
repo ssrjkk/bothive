@@ -14,6 +14,7 @@ vi.mock('../api', () => ({
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ id: 'bot-123' }),
   useNavigate: () => vi.fn(),
+  useLocation: () => ({ state: null }),
 }));
 
 import { api } from '../api';

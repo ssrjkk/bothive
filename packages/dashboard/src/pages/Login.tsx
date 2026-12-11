@@ -45,14 +45,13 @@ function Login({ onLogin }: { onLogin: () => void }) {
 
   return (
     <div className="bh-login-bg">
-      <div className="bh-blob bh-blob-1" />
-      <div className="bh-blob bh-blob-2" />
-      <div className="bh-blob bh-blob-3" />
       <div className="bh-login-overlay" />
 
       <div className="bh-login-grid">
         <div className="bh-login-hero">
-          <div className="bh-logo-mark">B</div>
+          <div className="bh-logo-mark" aria-hidden="true">
+            BH
+          </div>
           <h1 className="bh-hero-title">Command every bot from one hive.</h1>
           <p className="bh-hero-sub">
             BotHive is the control plane for your multi-platform bot fleet — connect accounts,
@@ -79,12 +78,14 @@ function Login({ onLogin }: { onLogin: () => void }) {
         <div className="bh-login-card">
           <div style={{ textAlign: 'center', padding: '32px 32px 0' }}>
             <div className="bh-brand-ring">
-              <div className="bh-logo-mark">B</div>
+              <div className="bh-logo-mark" aria-hidden="true">
+                BH
+              </div>
             </div>
             <Typography.Title level={3} style={{ margin: 0, fontWeight: 800 }}>
               <span className="bh-gradient-text">Welcome back</span>
             </Typography.Title>
-            <Typography.Text type="secondary">Sign in to your hive</Typography.Text>
+            <Typography.Text type="secondary">BH-8000 · Sign in to BotHive</Typography.Text>
           </div>
 
           <div style={{ padding: '20px 32px 28px' }}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Card,
   Descriptions,
@@ -37,6 +37,7 @@ import { PageSkeleton } from '../components/PageSkeleton';
 import { ErrorState } from '../components/ErrorState';
 import { ResilienceForm } from '../components/ResilienceForm';
 import { useApiResource } from '../hooks/useApiResource';
+import { BotConfigEditor } from '../components/BotConfigEditor';
 import { StatusBadge, PlatformTag, LevelTag, TRIGGER_TAGS } from '../components/meta';
 
 interface BotDetail {
@@ -143,6 +144,8 @@ const actionExamples: Record<string, string> = {
 function BotEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const botsSearch = (location.state as { botsSearch?: unknown } | null)?.botsSearch;
   const { token } = theme.useToken();
   const [scriptModalOpen, setScriptModalOpen] = useState(false);
   const [scriptForm] = Form.useForm();
@@ -218,17 +221,10 @@ function BotEditor() {
     }
   };
 
-  const updateConfig = (value: string) => {
+  const updateConfig = async (config: Record<string, unknown>) => {
     if (!id) return;
-    try {
-      const parsed = JSON.parse(value);
-      api
-        .patch(`/bots/${id}`, { config: parsed })
-        .then(() => message.success('Config updated'))
-        .catch((e) => message.error(String(e)));
-    } catch {
-      message.error('Invalid JSON');
-    }
+    await api.patch(`/bots/${id}`, { config });
+    botResource.setData((current) => (current?.id === id ? { ...current, config } : current));
   };
 
   const createScript = async (values: { name: string; trigger: string; config: string }) => {
@@ -333,8 +329,17 @@ function BotEditor() {
         }
         extra={
           <Space wrap>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/bots')}>
-              Back
+            <Button
+              icon={<ArrowLeftOutlined />}
+              aria-label="Back to bots"
+              onClick={() =>
+                navigate({
+                  pathname: '/bots',
+                  search: typeof botsSearch === 'string' && botsSearch ? `?${botsSearch}` : '',
+                })
+              }
+            >
+              Back to bots
             </Button>
             <Button icon={<ReloadOutlined />} onClick={botResource.reload}>
               Refresh
@@ -400,15 +405,7 @@ function BotEditor() {
                     </Descriptions.Item>
                   )}
                 </Descriptions>
-                <Typography.Text strong style={{ display: 'block', margin: '16px 0 6px' }}>
-                  Config (JSON)
-                </Typography.Text>
-                <Input.TextArea
-                  rows={8}
-                  defaultValue={JSON.stringify(bot.config, null, 2)}
-                  onBlur={(e) => updateConfig(e.target.value)}
-                  style={{ fontFamily: 'monospace', fontSize: 12.5 }}
-                />
+                <BotConfigEditor key={bot.id} config={bot.config} onSave={updateConfig} />
               </Card>
             ),
           },
