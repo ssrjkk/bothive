@@ -103,11 +103,13 @@ const pageMeta: Record<string, { title: string; sub: string }> = {
 function Logo({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="bh-logo">
-      <div className="bh-logo-mark">B</div>
+      <div className="bh-logo-mark" aria-hidden="true">
+        BH
+      </div>
       {!collapsed && (
         <div>
           <div className="bh-logo-name">BotHive</div>
-          <div className="bh-logo-sub">by ssrjkk</div>
+          <div className="bh-logo-sub">BH-8000 · by ssrjkk</div>
         </div>
       )}
     </div>
@@ -252,11 +254,7 @@ function App() {
           style={{ background: apiOnline === null ? '#94a3b8' : apiOnline ? '#16a34a' : '#ef4444' }}
         />
         <span>
-          {apiOnline === null
-            ? 'connecting…'
-            : apiOnline
-              ? 'all systems operational'
-              : 'api unreachable'}
+          {apiOnline === null ? 'connecting…' : apiOnline ? 'API reachable' : 'API unreachable'}
         </span>
       </div>
     </>
@@ -304,7 +302,7 @@ function App() {
         onClose={() => setDrawerOpen(false)}
         className="bh-drawer"
         styles={{
-          body: { padding: 0, background: 'linear-gradient(180deg,#171a33 0%,#1e1330 100%)' },
+          body: { padding: 0, background: 'var(--bh-chassis)' },
         }}
         title={null}
         closable={false}
@@ -374,10 +372,7 @@ function App() {
                   gap: 8,
                 }}
               >
-                <Avatar
-                  style={{ background: 'linear-gradient(135deg,#6d5dfc,#c46bff)', fontWeight: 700 }}
-                  size={32}
-                >
+                <Avatar style={{ background: 'var(--bh-avatar)', fontWeight: 700 }} size={32}>
                   {initial}
                 </Avatar>
                 <span style={{ lineHeight: 1.15, textAlign: 'left' }}>

@@ -4,11 +4,11 @@ import { ConfigProvider, theme as antdTheme } from 'antd';
 export type ThemeName = 'light' | 'dark';
 
 export const BRAND = {
-  primary: '#6d5dfc',
-  primaryDark: '#8b7bff',
-  accent: '#c46bff',
-  gradient: 'linear-gradient(135deg, #6d5dfc 0%, #9b6bff 55%, #c46bff 100%)',
-  honey: '#fbbf24',
+  primary: '#1a683b',
+  primaryDark: '#79ed92',
+  accent: '#22ff66',
+  gradient: 'linear-gradient(135deg, #1a683b 0%, #49b86b 55%, #22ff66 100%)',
+  honey: '#ffb743',
 };
 
 const STORAGE_KEY = 'bothive:theme';
@@ -37,44 +37,48 @@ const fontFamily =
 const lightTokens = {
   colorPrimary: BRAND.primary,
   colorInfo: BRAND.primary,
-  colorSuccess: '#16a34a',
-  colorWarning: '#f59e0b',
-  colorError: '#ef4444',
-  colorBgLayout: '#f3f4fb',
-  colorBgContainer: '#ffffff',
-  colorBgElevated: '#ffffff',
-  colorBgSpotlight: '#2a2f4a',
-  colorTextBase: '#1f2437',
+  colorSuccess: '#1c7842',
+  colorWarning: '#996000',
+  colorError: '#b73936',
+  colorBgLayout: '#e0e4df',
+  colorBgContainer: '#f4f6f2',
+  colorBgElevated: '#f4f6f2',
+  colorBgSpotlight: '#1b211c',
+  colorTextBase: '#171d19',
+  colorTextSecondary: '#48564b',
+  colorTextTertiary: '#57655b',
   colorLink: BRAND.primary,
-  colorLinkHover: '#9b6bff',
-  colorBorderSecondary: 'rgba(31, 36, 55, 0.1)',
-  controlOutline: 'rgba(109, 93, 252, 0.2)',
-  borderRadius: 10,
-  borderRadiusLG: 14,
+  colorLinkHover: '#49b86b',
+  colorBorderSecondary: 'rgba(31, 42, 34, 0.1)',
+  controlOutline: 'rgba(26, 104, 59, 0.2)',
+  borderRadius: 8,
+  borderRadiusLG: 10,
   borderRadiusSM: 8,
   fontFamily,
   controlHeight: 36,
   fontWeightStrong: 700,
-  boxShadowTertiary: '0 6px 24px rgba(45, 37, 92, 0.08)',
+  boxShadowTertiary: '0 6px 24px rgba(30, 45, 34, 0.08)',
 };
 
 const darkTokens = {
   colorPrimary: BRAND.primaryDark,
   colorInfo: BRAND.primaryDark,
-  colorSuccess: '#34d399',
-  colorWarning: '#fbbf24',
-  colorError: '#f87171',
-  colorBgLayout: '#0d1021',
-  colorBgContainer: '#151830',
-  colorBgElevated: '#1a1e35',
-  colorBgSpotlight: '#232841',
-  colorTextBase: '#e7e9f7',
+  colorSuccess: '#79ed92',
+  colorWarning: '#ffb743',
+  colorError: '#ff9086',
+  colorBgLayout: '#111311',
+  colorBgContainer: '#1b1e1b',
+  colorBgElevated: '#232823',
+  colorBgSpotlight: '#303630',
+  colorTextBase: '#edf2e9',
+  colorTextSecondary: '#bac8b8',
+  colorTextTertiary: '#98ab96',
   colorLink: BRAND.primaryDark,
-  colorLinkHover: '#a69bff',
+  colorLinkHover: '#a4f5b5',
   colorBorderSecondary: 'rgba(255, 255, 255, 0.09)',
-  controlOutline: 'rgba(139, 123, 255, 0.28)',
-  borderRadius: 10,
-  borderRadiusLG: 14,
+  controlOutline: 'rgba(121, 237, 146, 0.28)',
+  borderRadius: 8,
+  borderRadiusLG: 10,
   borderRadiusSM: 8,
   fontFamily,
   controlHeight: 36,
@@ -93,7 +97,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute('content', theme === 'dark' ? '#0d1021' : '#f3f4fb');
+    meta?.setAttribute('content', theme === 'dark' ? '#111311' : '#e0e4df');
   }, [theme]);
 
   const value = useMemo(
@@ -113,21 +117,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           components: {
             Button: {
               fontWeight: 600,
+              primaryColor: theme === 'dark' ? '#102518' : '#ffffff',
               primaryShadow:
                 theme === 'dark'
-                  ? '0 6px 18px rgba(109, 93, 252, 0.35)'
-                  : '0 6px 18px rgba(109, 93, 252, 0.28)',
+                  ? '0 6px 18px rgba(26, 104, 59, 0.35)'
+                  : '0 6px 18px rgba(26, 104, 59, 0.28)',
             },
             Card: {
               boxShadowTertiary:
                 theme === 'dark'
                   ? '0 4px 20px rgba(0,0,0,0.35)'
-                  : '0 1px 2px rgba(31,36,55,0.04), 0 8px 24px rgba(31,36,55,0.06)',
+                  : '0 1px 2px rgba(31,42,34,0.04), 0 8px 24px rgba(31,42,34,0.06)',
             },
             Table: {
-              headerBg: theme === 'dark' ? '#1a1e35' : '#f7f8fd',
-              headerColor: theme === 'dark' ? '#c3c9e8' : '#454a63',
-              rowHoverBg: theme === 'dark' ? 'rgba(139,123,255,0.08)' : 'rgba(109,93,252,0.05)',
+              headerBg: theme === 'dark' ? '#232823' : '#e8ece5',
+              headerColor: theme === 'dark' ? '#cbd6c8' : '#39443c',
+              rowHoverBg: theme === 'dark' ? 'rgba(121,237,146,0.08)' : 'rgba(26,104,59,0.05)',
               headerBorderRadius: 10,
             },
             Input: {
@@ -135,22 +140,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               hoverBorderColor: theme === 'dark' ? BRAND.primaryDark : BRAND.primary,
               activeShadow:
                 theme === 'dark'
-                  ? '0 0 0 3px rgba(139,123,255,0.16)'
-                  : '0 0 0 3px rgba(109,93,252,0.12)',
+                  ? '0 0 0 3px rgba(121,237,146,0.16)'
+                  : '0 0 0 3px rgba(26,104,59,0.12)',
             },
             Select: {
               optionSelectedBg:
-                theme === 'dark' ? 'rgba(139,123,255,0.18)' : 'rgba(109,93,252,0.12)',
-              optionActiveBg: theme === 'dark' ? 'rgba(139,123,255,0.12)' : 'rgba(109,93,252,0.08)',
-              optionSelectedColor: theme === 'dark' ? '#e7e9f7' : '#1f2437',
+                theme === 'dark' ? 'rgba(121,237,146,0.18)' : 'rgba(26,104,59,0.12)',
+              optionActiveBg: theme === 'dark' ? 'rgba(121,237,146,0.12)' : 'rgba(26,104,59,0.08)',
+              optionSelectedColor: theme === 'dark' ? '#edf2e9' : '#171d19',
             },
             Message: {
-              contentBg: theme === 'dark' ? '#1a1e35' : '#ffffff',
+              contentBg: theme === 'dark' ? '#232823' : '#f4f6f2',
               borderRadiusLG: 12,
             },
             Modal: {
-              contentBg: theme === 'dark' ? '#171a33' : '#ffffff',
-              headerBg: theme === 'dark' ? '#171a33' : '#ffffff',
+              contentBg: theme === 'dark' ? '#222622' : '#f4f6f2',
+              headerBg: theme === 'dark' ? '#222622' : '#f4f6f2',
               titleFontSize: 16,
               borderRadiusLG: 16,
             },
@@ -159,29 +164,29 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               titleFontSize: 12.5,
             },
             Segmented: {
-              itemSelectedBg: theme === 'dark' ? 'rgba(255,255,255,0.1)' : '#ffffff',
+              itemSelectedBg: theme === 'dark' ? 'rgba(255,255,255,0.1)' : '#f4f6f2',
             },
             Tabs: {
               titleFontSize: 14,
-              inkBarColor: BRAND.primary,
+              inkBarColor: theme === 'dark' ? BRAND.primaryDark : BRAND.primary,
             },
             Menu: {
               darkItemBg: 'transparent',
               darkSubMenuItemBg: 'transparent',
-              darkItemColor: 'rgba(226,229,248,0.72)',
+              darkItemColor: 'rgba(232,240,229,0.72)',
               darkItemHoverBg: 'rgba(255,255,255,0.08)',
-              darkItemSelectedBg: 'rgba(109,93,252,0.35)',
-              darkItemSelectedColor: '#ffffff',
+              darkItemSelectedBg: 'rgba(26,104,59,0.35)',
+              darkItemSelectedColor: '#f4f6f2',
             },
             Progress: {
-              defaultColor: BRAND.primary,
+              defaultColor: theme === 'dark' ? BRAND.primaryDark : BRAND.primary,
             },
             Tag: {
-              defaultBg: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(31,36,55,0.06)',
-              defaultColor: theme === 'dark' ? '#c3c9e8' : '#454a63',
+              defaultBg: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(31,42,34,0.06)',
+              defaultColor: theme === 'dark' ? '#cbd6c8' : '#39443c',
             },
             Tooltip: {
-              colorBgSpotlight: theme === 'dark' ? '#1a1e35' : '#2a2f4a',
+              colorBgSpotlight: theme === 'dark' ? '#232823' : '#1b211c',
             },
           },
         }}
