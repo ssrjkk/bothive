@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Bots from '../pages/Bots';
 
 vi.mock('../api', () => ({
@@ -11,15 +12,16 @@ vi.mock('../api', () => ({
   BASE: '/api',
 }));
 
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => vi.fn(),
-}));
-
 import { api } from '../api';
 
 const mockGet = vi.mocked(api.get);
-const mockPost = vi.mocked(api.post);
-const mockDelete = vi.mocked(api.delete);
+function renderBots() {
+  return render(
+    <MemoryRouter>
+      <Bots />
+    </MemoryRouter>,
+  );
+}
 
 describe('Bots page', () => {
   beforeEach(() => {
@@ -28,18 +30,18 @@ describe('Bots page', () => {
   });
 
   it('renders page header', async () => {
-    render(<Bots />);
+    renderBots();
     expect(screen.getByText('Bots')).toBeInTheDocument();
   });
 
   it('fetches bots on mount', async () => {
-    render(<Bots />);
+    renderBots();
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith('/bots');
     });
   });
 
-  it('renders bots in table', async () => {
+  it('renders bot names as links to their editors', async () => {
     mockGet.mockResolvedValue([
       {
         id: '1',
@@ -49,14 +51,14 @@ describe('Bots page', () => {
         createdAt: '2024-01-01',
       },
     ]);
-    render(<Bots />);
+    renderBots();
     await waitFor(() => {
-      expect(screen.getByText('Test Bot')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Test Bot' })).toHaveAttribute('href', '/bots/1');
     });
   });
 
   it('renders create bot button', async () => {
-    render(<Bots />);
+    renderBots();
     await waitFor(() => {
       expect(screen.getByText('Create Bot')).toBeInTheDocument();
     });
@@ -64,7 +66,7 @@ describe('Bots page', () => {
 
   it('renders empty state when no bots', async () => {
     mockGet.mockResolvedValue([]);
-    render(<Bots />);
+    renderBots();
     await waitFor(() => {
       expect(screen.getByText('No bots match your filters')).toBeInTheDocument();
     });
