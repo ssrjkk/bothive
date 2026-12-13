@@ -234,10 +234,17 @@ scenario_redis_eviction() {
 
   # Save the running config and clamp Redis to 1 MB with volatile-lru. This
   # should force eviction of TTL keys while protecting no-TTL queue metadata.
-  local orig_maxmemory
+  local orig_maxmemory orig_policy
   orig_maxmemory=$($COMPOSE exec -T redis redis-cli CONFIG GET maxmemory | tail -n 1 | tr -d '\r')
-  $COMPOSE exec -T redis redis-cli CONFIG SET maxmemory 1048576 >/dev/null 2>&1
-  $COMPOSE exec -T redis redis-cli CONFIG SET maxmemory-policy volatile-lru >/dev/null 2>&1
+  orig_policy=$($COMPOSE exec -T redis redis-cli CONFIG GET maxmemory-policy | tail -n 1 | tr -d '\r')
+  if [[ ! "$orig_maxmemory" =~ ^[0-9]+$ || ! "$orig_policy" =~ ^[a-z0-9-]+$ ]]; then
+    fail "redis_eviction: unable to read original Redis settings"
+    return 1
+  fi
+  $COMPOSE exec -T redis redis-cli -e CONFIG SET maxmemory 1048576 maxmemory-policy volatile-lru >/dev/null || {
+    fail "redis_eviction: could not apply test settings"
+    return 1
+  }
 
   # Flood Redis with TTL filler keys until it exceeds the 1 MB ceiling.
   local i
@@ -249,9 +256,12 @@ scenario_redis_eviction() {
   marker_exists=$($COMPOSE exec -T redis redis-cli EXISTS chaos:ttl:marker | tr -d '\r')
   queue_exists=$($COMPOSE exec -T redis redis-cli EXISTS "$queue_key" | tr -d '\r')
 
-  # Restore the original limit. Filler keys have TTLs and will expire on their
+  # Restore both settings. Filler keys have TTLs and will expire on their
   # own; the marker is also short-lived, so explicit cleanup is optional.
-  $COMPOSE exec -T redis redis-cli CONFIG SET maxmemory "$orig_maxmemory" >/dev/null 2>&1
+  $COMPOSE exec -T redis redis-cli -e CONFIG SET maxmemory "$orig_maxmemory" maxmemory-policy "$orig_policy" >/dev/null || {
+    fail "redis_eviction: could not restore original Redis settings"
+    return 1
+  }
 
   if [ "$marker_exists" = "1" ]; then
     fail "redis_eviction: TTL marker was not evicted — volatile-lru did not run"

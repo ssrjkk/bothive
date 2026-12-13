@@ -43,6 +43,17 @@ jobs:
           docker compose logs api --tail 100 >&2
           exit 1
 
+      - name: Check first admin setup on a migrated database
+        run: |
+          password=$(docker compose exec -T api node prisma/bootstrap-admin.mjs)
+          test -n "$password"
+          jq -n --arg p "$password" '{email:"admin@botfarm.local",password:$p}' |
+            curl -fsS -H 'Content-Type: application/json' --data-binary @- http://localhost:3000/api/auth/login |
+            jq -e '.success == true' >/dev/null
+          status=0
+          docker compose exec -T api node prisma/bootstrap-admin.mjs >/dev/null || status=$?
+          test "$status" = 2
+
       - name: Run chaos suite
         env:
           BOTHIVE_BASE_URL: http://localhost:3000

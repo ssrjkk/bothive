@@ -24,13 +24,13 @@ docker compose up -d --build
 
 ## First run
 
-1. Seed the first admin (migrations run automatically — the API image executes `npx prisma migrate deploy` before starting):
+1. After migrations finish, run this once in a private terminal on a fresh installation.
 
    ```bash
-   docker compose exec api npx prisma db seed
+   docker compose exec api node prisma/bootstrap-admin.mjs
    ```
 
-2. Sign in at http://localhost:80 with `admin@botfarm.local` / `admin123` and **change the password immediately** (Settings → Change Password).
+2. Save the generated password in a password manager. Sign in at http://localhost:80 as `admin@botfarm.local`. This command refuses to change existing users. The development seed creates demo data and should stay off production systems.
 3. Create accounts (platform credentials) under **Accounts**, then add bots.
 
 > The dashboard `nginx` container proxies `/api` to the API — same-origin, so no CORS config is needed. For a separate dashboard origin, set `CORS_ORIGIN` in `.env`.

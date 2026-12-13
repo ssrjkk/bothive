@@ -339,6 +339,11 @@ services:
       - '80:80'
     depends_on:
       - api
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1/index.html']
+      interval: 10s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
     logging: *default-logging
 

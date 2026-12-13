@@ -62,5 +62,5 @@ replaying; otherwise jobs will fail again and land right back in the DLQ.
 
 1. Rebuild the host, `docker compose up -d` (images pulled from Docker Hub or built).
 2. Restore from the **off-site** backup copy (see `docs/backup.md`).
-3. Re-seed the admin if needed: `docker compose exec api npx prisma db seed`.
+3. Confirm that the restored administrator account exists. If it is missing, verify the backup before proceeding. The initial setup command cannot reset existing accounts.
 4. Verify login and one bot reconnects per platform.
