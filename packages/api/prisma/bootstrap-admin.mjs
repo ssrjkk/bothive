@@ -1,5 +1,7 @@
 // Run inside the API container so the password pepper matches the running server.
+import console from 'node:console';
 import { randomBytes } from 'node:crypto';
+import process from 'node:process';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client.js';
 import { hashPassword } from '../dist/utils/password.js';
