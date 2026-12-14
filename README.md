@@ -125,7 +125,7 @@ docker compose up -d --build
 - Dashboard: **http://localhost:80**
 - API: **http://localhost:3000**
 - Prometheus: **http://localhost:9090** · Grafana: **http://localhost:3001** (pre-configured Prometheus datasource + **BotHive — API overview** dashboard; default login `admin`/`admin`, override via `GF_ADMIN_PASSWORD`)
-- First admin user: run `npx prisma db seed` from the repo root (it uses `DATABASE_URL`, which already points at the compose Postgres on `localhost:5433`). It creates `admin@botfarm.local` / `admin123` (change it!). The seed runs through `tsx`, which is a dev dependency — it cannot run inside the api image (no dev deps, no npm).
+- On a fresh installation, run `docker compose exec api node prisma/bootstrap-admin.mjs` in a private terminal. Save the generated password and sign in as `admin@botfarm.local`. This command creates only the first administrator. It refuses to overwrite existing accounts. Reserve `npx prisma db seed` for local demo data.
 
 > One worker process runs per platform (`workers-telegram`, `workers-twitch`, …). Scale any of them independently:
 > `docker compose up -d --scale workers-telegram=3`

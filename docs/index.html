@@ -1164,7 +1164,7 @@
     // 2. ТЕРМИНАЛ БЫСТРОГО СТАРТА (2U)
     const BOOT_SNIPPETS = {
       compose: {
-        raw: `docker compose up -d --build\nnpx prisma db seed`,
+        raw: `docker compose up -d --build\ndocker compose exec api node prisma/bootstrap-admin.mjs`,
         guide: 'Для первого запуска. Подготовьте .env и заполните свои секреты по инструкции. После seed смените демо-пароль администратора.'
       },
       scale: {

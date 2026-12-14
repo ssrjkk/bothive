@@ -23,12 +23,14 @@ Discord, Slack, Bluesky и криптовалютной торговли. Общ
 
 ```bash
 cp .env.example .env
+# Задайте ENCRYPTION_KEY, PASSWORD_PEPPER и JWT_SECRET в .env
 docker compose up -d --build
-npx prisma db seed
+docker compose exec api node prisma/bootstrap-admin.mjs
 ```
 
-Заполните `ENCRYPTION_KEY`, `PASSWORD_PEPPER` и `JWT_SECRET`. После seed смените
-демо-пароль администратора.
+На новой установке последняя команда выводит случайный пароль для входа
+под `admin@botfarm.local`. Сохраните его в менеджере паролей. Повторный запуск
+не меняет существующие учётные записи.
 
 - Панель: http://localhost:80
 - API: http://localhost:3000
