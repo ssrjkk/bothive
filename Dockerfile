@@ -1,11 +1,7 @@
-# The three server stages below use a floating `node:22-alpine`: every rebuild
-# gets current Alpine packages, which is why their Trivy gates stay green. Only
-# the dashboard base is pinned by digest, so a rebuild resolves to the same nginx
-# build; the packages inside that pinned layer are brought forward with
-# `apk upgrade` in that stage instead. Dependabot (.github/dependabot.yml,
-# `docker` ecosystem) opens a PR when a pinned digest moves.
+# Refresh Alpine packages during the build so runtime images include fixes
+# released since the Node base image was built. Apply the same policy to nginx.
 FROM node:26-alpine AS build
-RUN apk add --no-cache libc6-compat openssl
+RUN apk upgrade --no-cache && apk add --no-cache libc6-compat openssl
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json prisma.config.ts ./
 COPY scripts ./scripts
@@ -15,7 +11,7 @@ RUN node scripts/db-generate.mjs
 RUN npm run build
 
 FROM node:26-alpine AS api
-RUN apk add --no-cache libc6-compat openssl
+RUN apk upgrade --no-cache && apk add --no-cache libc6-compat openssl
 WORKDIR /app
 ENV NODE_ENV=production
 # Version reported to Sentry and in worker heartbeats. These images launch
@@ -65,7 +61,7 @@ HEALTHCHECK --interval=15s --timeout=5s --retries=5 --start-period=10s CMD node 
 CMD ["sh", "-c", "/app/node_modules/.bin/prisma migrate deploy --config /app/prisma.config.ts && node --import ./dist/tracing-preload.js ./dist/index.js"]
 
 FROM node:26-alpine AS workers
-RUN apk add --no-cache libc6-compat openssl
+RUN apk upgrade --no-cache && apk add --no-cache libc6-compat openssl
 WORKDIR /app
 ENV NODE_ENV=production
 # Version reported to Sentry and in worker heartbeats (see the api stage note).
