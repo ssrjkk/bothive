@@ -25,8 +25,8 @@ rather than plain `docker compose` commands:
 - **Database connection-pool exhaustion** — saturate Postgres so the API cannot
   obtain a connection from its Prisma pool and `/health/ready` returns 503.
 - **Worker memory pressure** — drive a worker close to its container memory
-  limit and verify the sandbox heap cap / OOM behavior kicks in before the host
-  process dies.
+  limit and measure worker-thread old-generation limits, process RSS and
+  container recovery. Thread limits do not guarantee protection from process OOM.
 
 ## Running locally
 

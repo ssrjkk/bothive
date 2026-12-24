@@ -29,6 +29,6 @@ Any security fix must come with a regression test proving the unsafe case is blo
 - AES-256-GCM credential encryption at rest
 - scrypt + pepper password hashing
 - per-request role checks (RBAC re-read from DB)
-- script sandbox isolation and SSRF guards on `fetch` and webhooks
+- script execution safeguards and SSRF guards on `fetch` and webhooks
 
-See [docs/security.md](docs/security.md) for the full threat model.
+Only reviewed, trusted administrator-authored scripts and filter expressions are supported. Node VM contexts and worker threads are not security boundaries for untrusted code. See [docs/security.md](docs/security.md) for the full threat model.

@@ -1982,17 +1982,16 @@ describe('webhooks', () => {
     }
   });
 
-  // The delivery path runs a real fetch/SSRF guard; on slow CI runners or
-  // under full-suite load (shared test Postgres + Redis) the default 5s test
-  // timeout proved flaky without the test being wrong — the delivery itself is
-  // bounded by deliverWebhook's own 5s timeout. Give it headroom so the
-  // environment cannot turn a passing test into a red one.
+  // These tests exercise delivery status and persistence using mock HTTP
+  // responses. Use a public IP literal to avoid external DNS dependency;
+  // the real literal SSRF guard still runs. DNS/redirect rejection has its
+  // own core tests, and the route has separate re-validation tests.
   it('reports a failed test delivery', async () => {
     const created = await app.inject({
       method: 'POST',
       url: '/api/webhooks',
       ...(await authed()),
-      payload: { name: 'X', url: 'https://example.com/nope', events: ['message'] },
+      payload: { name: 'X', url: 'https://8.8.8.8/nope', events: ['message'] },
     });
     const id = created.json().data.id;
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 500, text: async () => '' });
@@ -2003,6 +2002,11 @@ describe('webhooks', () => {
       ...(await authed()),
     });
     vi.unstubAllGlobals();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://8.8.8.8/nope',
+      expect.objectContaining({ method: 'POST', redirect: 'manual' }),
+    );
     expect(res.statusCode).toBe(502);
     expect(res.json().error.code).toBe('WEBHOOK_DELIVERY_FAILED');
   }, 15_000);
@@ -2012,7 +2016,7 @@ describe('webhooks', () => {
       method: 'POST',
       url: '/api/webhooks',
       ...(await authed()),
-      payload: { name: 'X', url: 'https://example.com/hook', events: ['message'] },
+      payload: { name: 'X', url: 'https://8.8.8.8/hook', events: ['message'] },
     });
     const id = created.json().data.id;
 
@@ -2026,6 +2030,11 @@ describe('webhooks', () => {
     });
     vi.unstubAllGlobals();
 
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://8.8.8.8/hook',
+      expect.objectContaining({ method: 'POST', redirect: 'manual' }),
+    );
     expect(res.statusCode).toBe(200);
     const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(sentBody.type).toBe('follow');

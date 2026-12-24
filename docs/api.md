@@ -60,17 +60,19 @@ A live **OpenAPI 3** spec is generated from the registered routes at `GET /api/d
 
 ## Scripts
 
-| Method | Path                     | Auth | Description                                         |
-| ------ | ------------------------ | ---- | --------------------------------------------------- |
-| GET    | `/api/scripts`           | any  | list scripts                                        |
-| GET    | `/api/scripts/:id`       | any  | single script                                       |
-| POST   | `/api/scripts`           | any  | create `{ botId, name, trigger, config, enabled? }` |
-| PATCH  | `/api/scripts/:id`       | any  | update (config re-validated for safety)             |
-| DELETE | `/api/scripts/:id`       | any  | delete                                              |
-| GET    | `/api/scripts/patterns`  | any  | list generator patterns                             |
-| POST   | `/api/scripts/generate`  | any  | draft a script from a pattern                       |
-| POST   | `/api/scripts/:id/test`  | any  | fire a synthetic trigger event                      |
-| POST   | `/api/scripts/:id/clone` | any  | duplicate a script                                  |
+Script creation, editing, testing, generation and cloning require the admin role. Only reviewed, trusted administrator-authored code is supported. See [security model](security.md#sandbox).
+
+| Method | Path                     | Auth     | Description                                         |
+| ------ | ------------------------ | -------- | --------------------------------------------------- |
+| GET    | `/api/scripts`           | any      | list scripts                                        |
+| GET    | `/api/scripts/:id`       | any      | single script                                       |
+| POST   | `/api/scripts`           | ⛔ admin | create `{ botId, name, trigger, config, enabled? }` |
+| PATCH  | `/api/scripts/:id`       | ⛔ admin | update (config re-validated for safety)             |
+| DELETE | `/api/scripts/:id`       | ⛔ admin | delete                                              |
+| GET    | `/api/scripts/patterns`  | any      | list generator patterns                             |
+| POST   | `/api/scripts/generate`  | ⛔ admin | draft a script from a pattern                       |
+| POST   | `/api/scripts/:id/test`  | ⛔ admin | fire a synthetic trigger event                      |
+| POST   | `/api/scripts/:id/clone` | ⛔ admin | duplicate a script                                  |
 
 ## Webhooks
 

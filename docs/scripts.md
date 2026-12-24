@@ -1,6 +1,6 @@
 # Script engine
 
-Scripts are the automation layer of BotHive. Each script is attached to a **bot**, fires on a platform **trigger** (or a timer), and runs inside a hardened Node `vm` sandbox.
+Scripts are the automation layer of BotHive. Each script is attached to a **bot**, fires on a platform **trigger** (or a timer), and runs in a restricted Node `vm` context. Only reviewed administrator-authored code is supported.
 
 ## Triggers
 
@@ -102,22 +102,22 @@ npm run script:types
 ## Execution limits
 
 - A per-script `maxExecutionMs` (100–600 000 ms; unset = no global limit) caps the **whole action chain** against a wall-clock deadline: once the deadline passes, the script stops between steps and the worker logs a warning. It is validated at save time, so scripts can't accidentally run forever.
-- Each single custom action also has its own sandbox timeout, and infinite loops are killed by a hard timeout.
+- Each custom action has a synchronous VM timeout and a worker-thread wall-clock timeout; neither makes arbitrary code safe.
 - Per-bot `rateLimitPerMinute` in the bot config limits how many actions that bot can dispatch per minute (enforced via Redis across the whole worker fleet), on top of the global per-window limit.
 
-## Sandbox guarantees
+## Execution safeguards and trust boundary
 
-- Scripts run in a Node `vm` context — the host realm's `process`, `Buffer`, `require` etc. are **not** reachable, and return values are sanitized before they cross back.
-- `fetch` is wrapped so every redirect is re-checked against the SSRF allow-list (no private / loopback addresses).
-- Infinite loops are killed by a hard timeout.
-- Scripts have a **cooldown** per bot so a failing script cannot hammer the platform.
+- Node VM contexts expose restricted globals and sanitize API return values. They are [not a security boundary](https://nodejs.org/api/vm.html) for arbitrary code.
+- Script `fetch` re-checks redirects against the configured SSRF policy.
+- Custom action threads have a wall-clock timeout and a V8 old-generation limit, not a complete process memory quota. In-process filters have a synchronous timeout and no independent heap limit.
+- Scripts can have a per-bot cooldown. Only trusted administrators should supply scripts or expressions; review generated and imported scripts before enabling them.
 
 ## Save-time safety checks
 
 The API validates a script's config before it is stored (and again on backup import):
 
-- **catastrophic regex** filters are rejected (e.g. unbounded `. *` patterns that could freeze the worker).
-- **custom code** attempting to escape the sandbox (`constructor.constructor`, `process`, `globalThis` tricks, …) is rejected.
+- **risky regex patterns** are screened for known catastrophic-backtracking constructs; this is not a proof that all accepted patterns are safe.
+- **custom code** is screened for known risky tokens and patterns (such as `constructor`, `process`, and `globalThis`); these checks are not comprehensive.
 - **webhook URLs** inside scripts must pass the same SSRF rules as the Webhooks feature.
 
 ## Management

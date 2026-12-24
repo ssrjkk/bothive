@@ -33,9 +33,11 @@ The public site is the rack console below — captured from
 
 The rest of the page, section by section:
 
-| Chaos & resilience                                                                                                         | Script sandbox                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/landing-chaos.png" alt="BotHive landing: circuit breaker, DLQ and chaos E2E unit" width="700"/> | <img src="docs/screenshots/landing-sandbox.png" alt="BotHive landing: hardened Node vm script processor and Binance safety bay" width="700"/> |
+| Chaos & resilience                                                                                                         | Restricted script engine                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/landing-chaos.png" alt="BotHive landing: circuit breaker, DLQ and chaos E2E unit" width="700"/> | <img src="docs/screenshots/landing-sandbox.png" alt="BotHive landing: illustrative script processor and Binance safety controls" width="700"/> |
+
+Screenshots are illustrative. See the [current script trust boundary](docs/security.md#sandbox) for security guarantees and limitations.
 
 | Admin console                                                                                                  | Prometheus & API                                                                                                                  |
 | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,7 +62,7 @@ The admin dashboard ships with light and dark themes.
 
 ## What it does
 
-BotHive lets you register **accounts** and **bots** for eight platforms, start/stop them from one place, automate them with **sandboxed scripts**, react to events through **webhooks**, and observe everything on a single **dashboard** with Prometheus metrics.
+BotHive lets you register **accounts** and **bots** for eight platforms, start/stop them from one place, automate them with **trusted administrator-authored scripts**, react to events through **webhooks**, and observe everything on a single **dashboard** with Prometheus metrics.
 
 - **8 platform adapters** — Telegram (long-polling or webhook), Twitch (IRC + Helix), YouTube (LiveChat), Twitter (v2 API), Discord, Slack, Bluesky, crypto/Binance (opt-in)
 - **Crypto trading worker** (opt-in, off by default) — a fifth adapter that runs Binance strategies against a generated EVM wallet. It is not started by `docker compose up`; see [Crypto trading](#crypto-trading-opt-in)
@@ -183,7 +185,7 @@ Key environment variables (see [`.env.example`](.env.example) for the full list 
 
 ## Script engine
 
-Scripts are attached to a bot and fire on platform events or a timer. They run inside a hardened **Node `vm` sandbox**: `fetch` is SSRF-guarded on every redirect hop, the host realm cannot leak functions, return values are sanitized, and infinite loops are killed by a timeout. A per-script `maxExecutionMs` (100–600 000 ms; unset = no global limit) caps the whole action chain against a wall-clock deadline — the chain aborts between steps once it's exceeded.
+Scripts are attached to a bot and fire on platform events or a timer. They run in restricted **Node `vm` contexts**: `fetch` is SSRF-guarded on redirects, API return values are sanitized and execution has timeouts. Custom actions run in bounded worker threads. Only reviewed, trusted administrator-authored code is supported; Node VM is not an isolation boundary for untrusted code. See [the security model](docs/security.md). A per-script `maxExecutionMs` (100–600 000 ms; unset = no global limit) caps the whole action chain against a wall-clock deadline — the chain aborts between steps once it's exceeded.
 
 **Triggers:** `message` · `follow` · `subscribe` · `donation` · `comment` · `interval` · `raid` · `host` · `price` · `signal` · `trade` · `reaction` · `member_join` · `team_join` · `like` · `repost` · `mention` · `quote` · `reply` · `notification`
 
@@ -191,7 +193,7 @@ Scripts are attached to a bot and fire on platform events or a timer. They run i
 
 **Crypto actions** (only execute when a crypto worker is running — see [Crypto trading](#crypto-trading-opt-in)): `getPrice(symbol)`, `getCandles(symbol, interval?, limit?)`, `getBalance(asset)`, `getWallet()`, `marketBuy(symbol, amountUsdt)`, `marketSell(symbol, quantity)`. Order placement respects the bot's `maxOrderValueUsdt` and `maxDailyOrderValueUsdt` caps; see [docs/scripts.md](docs/scripts.md).
 
-Safety checks run at save time too — the API rejects scripts with catastrophic regex filters, sandbox-escaping custom code, or disallowed webhook URLs (also enforced on backup import).
+Safety checks run at save time too — the API screens known risky regex and code patterns and rejects disallowed webhook URLs (also enforced on backup import).
 
 ---
 
@@ -285,7 +287,7 @@ GET   /api/backup/export · POST /api/backup/import · POST /api/bulk/bots · /a
 
 ## Testing
 
-Vitest across all workspaces — **700+ tests** covering domain rules, RBAC, sandbox isolation, webhook SSRF guards, backup round-trips, leader election, circuit breakers, rate limiting, proxy rotation/health, Redis connection options, API behaviour, and unit-level worker chaos (crash/requeue with a mocked queue). `npm test` is the source of truth for the exact count; it is not mirrored here because it changes with every PR.
+Vitest across all workspaces — **700+ tests** covering domain rules, RBAC, script execution safeguards, webhook SSRF guards, backup round-trips, leader election, circuit breakers, rate limiting, proxy rotation/health, Redis connection options, API behaviour, and unit-level worker chaos (crash/requeue with a mocked queue). `npm test` is the source of truth for the exact count; it is not mirrored here because it changes with every PR.
 
 Coverage thresholds (statements/lines 50%, branches/functions 45%) are enforced in CI — see `vitest.config.ts`. They are a floor rather than a target.
 

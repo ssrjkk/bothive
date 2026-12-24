@@ -12,17 +12,11 @@ const MAX_CUSTOM_CODE = 4000;
 const MAX_CUSTOM_EXPRESSION = 500;
 const SCRIPT_SYNC_TIMEOUT_MS = 1000;
 const SCRIPT_ASYNC_TIMEOUT_MS = 5000;
-// Cap the heap a script can allocate in a vm context (checked on the thread's
-// own heap, so a runaway `a = a.concat(a)` is killed before it OOMs the host).
-const SCRIPT_VM_HEAP_MB = 64;
-const SCRIPT_VM_RESOURCE_LIMITS = { maxOldGenerationSizeMb: SCRIPT_VM_HEAP_MB };
-// resourceLimits are bound on the context (the @types/node 26 vm typings no
-// longer surface the option, but Node still honours it on createContext); the
-// heap cap then travels with every script executed in that context.
-const scriptContextOptions = {
+// Node VM contexts do not support per-context memory quotas and are not
+// a security boundary. Only reviewed administrator-authored code is supported.
+const scriptContextOptions: vm.CreateContextOptions = {
   codeGeneration: { strings: false, wasm: false },
-  resourceLimits: SCRIPT_VM_RESOURCE_LIMITS,
-} as unknown as vm.CreateContextOptions;
+};
 
 /**
  * Custom `type: 'custom'` actions run inside a worker thread, not in-process.
@@ -30,17 +24,15 @@ const scriptContextOptions = {
  * — after an `await` the continuation runs on the event loop and the vm timeout
  * no longer applies, so `await ...; while(true){}` would pin the whole worker
  * process. Inside a worker thread we can call `worker.terminate()`, which
- * actually kills the runaway thread. The worker gets no environment variables
- * (`env: {}`), so even a full vm escape inside the thread cannot read host
- * secrets, and its only contact with the host is the api RPC below.
+ * terminates the runaway thread. The worker starts with an empty environment
+ * and exposes an API RPC bridge to scripts. This is defense in depth, not
+ * OS-level isolation for arbitrary untrusted code.
  */
 const SANDBOX_WORKER_SOURCE = String.raw`
 const { parentPort, workerData } = require('node:worker_threads');
 const vm = require('node:vm');
 
 const { code, snapshot, methodNames, syncTimeoutMs } = workerData;
-
-const VM_RESOURCE_LIMITS = { maxOldGenerationSizeMb: ${SCRIPT_VM_HEAP_MB} };
 
 let callSeq = 0;
 const pending = new Map();
@@ -83,7 +75,7 @@ const sandbox = Object.assign(Object.create(null), {
   __bothiveHostApi: apiBridge,
   __bothiveSanitize: toSafeSnapshot,
 });
-const context = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false }, resourceLimits: VM_RESOURCE_LIMITS });
+const context = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
 
 vm.runInContext(
   '(function (__bothiveHostApi, sanitize) {' +
@@ -130,10 +122,9 @@ delete sandbox.__bothiveSanitize;
 
 (async () => {
   try {
-    // resourceLimits must be bound at Script creation to enforce the vm heap cap.
-    const define = new vm.Script('this.__run = async (ctx) => {\n' + code + '\n}', { resourceLimits: VM_RESOURCE_LIMITS });
+    const define = new vm.Script('this.__run = async (ctx) => {\n' + code + '\n}');
     define.runInContext(context, { timeout: syncTimeoutMs });
-    const invoke = new vm.Script('__run(ctx)', { resourceLimits: VM_RESOURCE_LIMITS });
+    const invoke = new vm.Script('__run(ctx)');
     const result = invoke.runInContext(context, { timeout: syncTimeoutMs });
     if (result && typeof result.then === 'function') await result;
     parentPort.postMessage({ type: 'done', ok: true });
@@ -692,27 +683,18 @@ function apiMethodNames(api: unknown): string[] {
  * Builds the VM context for custom filter expressions.
  *
  * Custom *actions* run in a worker thread (see `runSandboxAction`); this
- * in-process context is only used by sync filter expressions, which are fully
- * bounded by the `vm.runInContext({ timeout })` watchdog (a filter has no
- * top-level `await`, so nothing can outlive the synchronous evaluation).
+ * in-process context is used by synchronous filter expressions. Its watchdog
+ * bounds synchronous time, not memory or arbitrary asynchronous side effects.
+ * Only reviewed administrator-authored expressions are supported.
  *
  * The expression sees:
  *  - `ctx`: a null-prototype, deep-frozen snapshot of event/variables/counters,
  *    plus an `api` bridge (see below).
  *  - `api`: a Proxy that forwards ONLY the known host method names to the host
- *    implementation. The forwarding wrappers are created inside the VM realm, so
- *    `api.<fn>.constructor` is the VM's Function, which `codeGeneration:
- *    { strings: false }` disables. This closes the `api.<fn>["cons"+"tructor"]
- *    ("return process")()` escape that a direct pass-through of host functions
- *    allowed. Host functions are referenced only from the wrapper closures and
- *    are unreachable as values from script code.
- *
- * Return values are also sanitized through `toSafeSnapshot` (host objects are
- * converted to null-prototype, deep-frozen plain data), so
- * `(await api.sendMessage(...)).constructor.constructor("return process")()`
- * cannot reach the host realm through resolved results either. `fetch` is the one
- * exception: it returns a response wrapper whose `json()`/`text()` are created
- * inside the VM realm, so no host callable leaks to the script.
+ *    implementation. VM-created forwarding wrappers and sanitized snapshots
+ *    address known host-reference exposures and reduce accidental leaks; these
+ *    are not guarantees of isolation. Fetch responses likewise use wrappers
+ *    created inside the VM realm.
  */
 interface CachedExpression {
   script: vm.Script;
@@ -726,9 +708,9 @@ interface CachedExpression {
  * filter runs on every matching event — rebuilding it each time would dominate
  * the script path. Entries are keyed by bot + expression because the api
  * bridge closures capture the first bot's host api: reusing a context across
- * bots would route script calls to the wrong bot. Evaluations are fully
- * synchronous (async constructs are banned), so reusing one context per key
- * cannot interleave.
+ * bots would route script calls to the wrong bot. Evaluations are intended to be synchronous; the expression pattern checks
+ * reject known async constructs. Do not treat this as proof against arbitrary
+ * asynchronous side effects or re-entry.
  */
 const MAX_CACHED_EXPRESSIONS = 256;
 const expressionCache = new Map<string, CachedExpression>();
@@ -784,27 +766,18 @@ function cachedRegex(pattern: string): RegExp | null {
  * Builds the VM context for custom filter expressions.
  *
  * Custom *actions* run in a worker thread (see `runSandboxAction`); this
- * in-process context is only used by sync filter expressions, which are fully
- * bounded by the `vm.runInContext({ timeout })` watchdog (a filter has no
- * top-level `await`, so nothing can outlive the synchronous evaluation).
+ * in-process context is used by synchronous filter expressions. Its watchdog
+ * bounds synchronous time, not memory or arbitrary asynchronous side effects.
+ * Only reviewed administrator-authored expressions are supported.
  *
  * The expression sees:
  *  - `ctx`: a null-prototype, deep-frozen snapshot of event/variables/counters,
  *    plus an `api` bridge (see below).
  *  - `api`: a Proxy that forwards ONLY the known host method names to the host
- *    implementation. The forwarding wrappers are created inside the VM realm, so
- *    `api.<fn>.constructor` is the VM's Function, which `codeGeneration:
- *    { strings: false }` disables. This closes the `api.<fn>["cons"+"tructor"]
- *    ("return process")()` escape that a direct pass-through of host functions
- *    allowed. Host functions are referenced only from the wrapper closures and
- *    are unreachable as values from script code.
- *
- * Return values are also sanitized through `toSafeSnapshot` (host objects are
- * converted to null-prototype, deep-frozen plain data), so
- * `(await api.sendMessage(...)).constructor.constructor("return process")()`
- * cannot reach the host realm through resolved results either. `fetch` is the one
- * exception: it returns a response wrapper whose `json()`/`text()` are created
- * inside the VM realm, so no host callable leaks to the script.
+ *    implementation. VM-created forwarding wrappers and sanitized snapshots
+ *    address known host-reference exposures and reduce accidental leaks; these
+ *    are not guarantees of isolation. Fetch responses likewise use wrappers
+ *    created inside the VM realm.
  */
 function createExpressionSandbox(expression: string, ctx: ExecutionContext): CachedExpression {
   const api = ctx.api as unknown as Record<string, unknown>;
@@ -916,7 +889,7 @@ function runCachedExpression(
 ): unknown {
   // Refresh the per-event data; the sandbox object is the context's global
   // proxy, so assigning ctx rebinds the global for the cached context. This is
-  // safe because evaluations are synchronous (no interleaving possible).
+  // intended for reviewed synchronous expressions, not arbitrary untrusted code.
   entry.sandbox.ctx = ctxSnapshot(ctx);
   const result = entry.script.runInContext(entry.context, {
     timeout: SCRIPT_SYNC_TIMEOUT_MS,
@@ -944,12 +917,10 @@ function runCachedExpression(
  * synchronous and the async runaway cases are bounded
  * (`SCRIPT_SYNC_TIMEOUT_MS` inside the thread, `SCRIPT_ASYNC_TIMEOUT_MS` here).
  *
- * The child thread is started with `env: {}`, so even a full vm escape inside
- * the thread cannot read host secrets, and its only contact with the host is
- * the api RPC below: script-side calls are posted to the parent, executed
- * against the real `ctx.api`, and the result (sanitized into plain,
- * structured-cloneable data) is posted back. Results are sanitized on both
- * sides so no host callable ever reaches script code.
+ * The child thread starts with `env: {}` and communicates via the API RPC
+ * bridge; results are sanitized for structured cloning. A worker thread is
+ * not an isolated OS process and cannot guarantee protection of host files,
+ * network or secrets from arbitrary untrusted code.
  */
 async function runSandboxAction(code: string, ctx: ExecutionContext): Promise<void> {
   if (activeSandboxWorkers >= MAX_SANDBOX_WORKERS) {
@@ -965,8 +936,8 @@ async function runSandboxAction(code: string, ctx: ExecutionContext): Promise<vo
   const worker = new Worker(SANDBOX_WORKER_SOURCE, {
     eval: true,
     env: {},
-    // Defense in depth alongside the vm context resourceLimits: the thread's
-    // own heap is capped too, so a memory blowup cannot take down the process.
+    // Supported V8 old-generation limit for this worker; it does not limit
+    // all external memory, total process RSS or security exposure.
     resourceLimits: { maxOldGenerationSizeMb: 128 },
     workerData: {
       code,

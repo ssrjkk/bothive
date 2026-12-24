@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BotHive BH-8000 — Multi-Bot Orchestration Hardware Rack Console (ssrjkk/bothive)</title>
-  <meta name="description" content="BotHive BH-8000: self-hosted оркестратор ботов для 8 платформ. BullMQ, песочница Node vm, circuit breaker, DLQ, Prometheus. TypeScript, Docker, MIT." />
+  <meta name="description" content="BotHive BH-8000: self-hosted оркестратор ботов для 8 платформ. BullMQ, сценарии администратора в Node vm, circuit breaker, DLQ, Prometheus. TypeScript, Docker, MIT." />
   <link rel="canonical" href="https://ssrjkk.github.io/bothive/" />
   <meta name="theme-color" content="#111311" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BotHive" />
   <meta property="og:title" content="BotHive BH-8000 — Hardware Rack Console" />
-  <meta property="og:description" content="8 платформ, BullMQ, песочница скриптов, circuit breaker, DLQ, 22 алерта Prometheus. Self-hosted, MIT." />
+  <meta property="og:description" content="8 платформ, BullMQ, сценарии администратора, circuit breaker, DLQ, 22 алерта Prometheus. Self-hosted, MIT." />
   <meta property="og:url" content="https://ssrjkk.github.io/bothive/" />
   <meta property="og:image" content="https://ssrjkk.github.io/bothive/assets/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="BotHive BH-8000 — Hardware Rack Console" />
-  <meta name="twitter:description" content="8 платформ, BullMQ, песочница скриптов, circuit breaker, DLQ, Prometheus." />
+  <meta name="twitter:description" content="8 платформ, BullMQ, сценарии администратора, circuit breaker, DLQ, Prometheus." />
   <meta name="twitter:image" content="https://ssrjkk.github.io/bothive/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="assets/tailwind.css">
@@ -475,7 +475,7 @@
       <nav id="rack-desktop-nav" class="hidden xl:flex items-center gap-1.5 text-[11px] font-bold" aria-label="Разделы стойки">
         <a href="#unit-2u" class="hw-btn px-3 py-1.5 rounded">[2U] 8 WORKER BLADES</a>
         <a href="#unit-3u" class="hw-btn px-3 py-1.5 rounded">[3U] CHAOS & RESILIENCE</a>
-        <a href="#unit-4u" class="hw-btn px-3 py-1.5 rounded">[4U] NODE VM SANDBOX</a>
+        <a href="#unit-4u" class="hw-btn px-3 py-1.5 rounded">[4U] NODE VM SCRIPTS</a>
         <a href="#unit-5u" class="hw-btn px-3 py-1.5 rounded">[5U] ADMIN LCD CONSOLE</a>
         <a href="#unit-6u" class="hw-btn px-3 py-1.5 rounded">[6U] PROMETHEUS & API</a>
       </nav>
@@ -500,7 +500,7 @@
           <a href="#unit-2u"><span>2U</span> Воркеры</a>
           <a href="#quickstart-bay"><span>SET</span> Быстрый старт</a>
           <a href="#unit-3u"><span>3U</span> Отказоустойчивость</a>
-          <a href="#unit-4u"><span>4U</span> Песочница</a>
+          <a href="#unit-4u"><span>4U</span> Сценарии</a>
           <a href="#unit-5u"><span>5U</span> Демо панели</a>
           <a href="#unit-6u"><span>6U</span> Метрики и API</a>
         </nav>
@@ -571,9 +571,9 @@
                 <div class="text-[10px] text-[#6E806E]">Prisma 7 · PG Pool=10</div>
               </div>
               <div class="vfd-screen rounded p-2.5">
-                <div class="text-[10px] text-[#8FA38F]">SCRIPT SANDBOX</div>
-                <div class="text-sm font-bold text-[#FFB000] mt-0.5">Hardened VM</div>
-                <div class="text-[10px] text-[#6E806E]">SSRF &amp; Regex Guard</div>
+                <div class="text-[10px] text-[#8FA38F]">SCRIPT ENGINE</div>
+                <div class="text-sm font-bold text-[#FFB000] mt-0.5">Restricted VM</div>
+                <div class="text-[10px] text-[#6E806E]">Trusted admin code</div>
               </div>
               <div class="vfd-screen rounded p-2.5">
                 <div class="text-[10px] text-[#8FA38F]">OBSERVABILITY</div>
@@ -756,7 +756,7 @@
     </section>
 
     <!-- =======================================================================
-         RACK UNIT 4U: HARDENED NODE VM SCRIPT ENGINE & CRYPTO SAFETY CONSOLE
+         RACK UNIT 4U: RESTRICTED NODE VM SCRIPT ENGINE & CRYPTO SAFETY CONSOLE
          ======================================================================= -->
     <section id="unit-4u" tabindex="-1" class="rack-unit rounded-lg p-4 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[var(--border-bevel)]">
@@ -764,7 +764,7 @@
           <div class="rack-screw"></div>
           <span class="px-2 py-0.5 rounded vfd-screen text-[11px] font-bold text-[#00E5FF]">RACK UNIT 4U</span>
           <span class="text-xs font-bold tracking-wider uppercase">
-            HARDENED NODE VM SCRIPT PROCESSOR &amp; BINANCE CRYPTO SAFETY BAY
+            RESTRICTED NODE VM SCRIPT PROCESSOR &amp; BINANCE CRYPTO SAFETY BAY
           </span>
         </div>
         <div class="hidden md:block flex-1 max-w-xs mx-4 vent-grille rounded"></div>
@@ -795,7 +795,7 @@
               </div>
 
               <button onclick="executeVmTest()" class="hw-btn px-3.5 py-1.5 rounded text-xs font-bold text-[#22FF66] border-[#22FF66]/40">
-                ▶ POST /api/scripts/:id/test
+                ▶ REPLAY EXAMPLE TRACE
               </button>
             </div>
 
@@ -829,7 +829,7 @@
             <div class="flex items-center justify-between border-b border-[var(--border-bevel)] pb-2.5">
               <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
                 <span class="led-dot led-green"></span>
-                VM SANDBOX &amp; CRYPTO SAFETY INTERLOCKS
+                SCRIPT &amp; CRYPTO EXECUTION SAFEGUARDS
               </span>
               <button onclick="toggleTradeMode()" id="trade-mode-btn" class="hw-btn px-2.5 py-1 rounded text-[11px] font-bold text-[#22FF66]">
                 tradeMode: DRY (SAFE)
@@ -852,11 +852,11 @@
             <ul class="space-y-1.5 text-xs font-sans text-[var(--text-secondary)]">
               <li class="flex items-start gap-2">
                 <span class="text-[#22FF66] font-mono font-bold">✓</span>
-                <span><strong>Save-Time AST &amp; RegExp Verification:</strong> API блокирует сохранение (и импорт из бэкапа) скриптов с катастрофическими регулярками и попытками побега из <code class="font-mono">vm</code>.</span>
+                <span><strong>Save-Time Pattern &amp; RegExp Checks:</strong> API проверяет сохранение и импорт на известные опасные конструкции. Node VM не является границей безопасности: только проверенные скрипты администратора.</span>
               </li>
               <li class="flex items-start gap-2">
                 <span class="text-[#22FF66] font-mono font-bold">✓</span>
-                <span><strong>Redirect-Hop SSRF Guard:</strong> <code class="font-mono">api.fetch</code> проверяет каждый редирект-хоп, блокируя локальные/приватные подсети и DNS-ребайндинг.</span>
+                <span><strong>Redirect-Hop SSRF Guard:</strong> <code class="font-mono">api.fetch</code> проверяет адрес и DNS на каждом редирект-хопе, отклоняя известные локальные и приватные адреса.</span>
               </li>
               <li class="flex items-start gap-2">
                 <span class="text-[#22FF66] font-mono font-bold">✓</span>
@@ -865,14 +865,15 @@
             </ul>
           </div>
 
-          <!-- Трассировка выполнения в реальном времени -->
+          <!-- Имитация трассировки выполнения для статической витрины -->
           <div class="rack-faceplate rounded-lg p-4 flex-1 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-2 text-xs">
-              <span class="font-bold uppercase tracking-wider">SANDBOX EXECUTION TRACE MONITOR</span>
+              <span class="font-bold uppercase tracking-wider">SIMULATED SCRIPT TRACE</span>
               <span class="text-[11px] text-[#22FF66] font-mono" id="vm-status-indicator">READY</span>
             </div>
+            <p class="text-[11px] text-[var(--text-secondary)] mb-2">Пример журнала: витрина не запускает скрипт и не отправляет API-запросы.</p>
             <div id="vm-trace-log" class="vfd-screen rounded p-3.5 text-xs space-y-2 flex-1 font-mono">
-              <!-- Заполняется через executeVmTest() -->
+              <!-- Статические примерные записи; не выполняют скрипт и не отправляют API-запрос. -->
             </div>
           </div>
         </div>
@@ -1561,7 +1562,7 @@
       twitch: {
         file: 'twitch_raid_alert.js',
         triggers: 'triggers: raid · donation · subscribe | maxExecutionMs: 2500 (пример)',
-        code: `// Hardened Node vm sandbox · ctx + api globals · SSRF-guarded fetch
+        code: `// Restricted Node vm context · trusted scripts · SSRF-guarded fetch
 // ctx.event: channel, raider, viewers, eventId, v (contract v1)
 if (ctx.event.replayed) return;
 
@@ -1578,7 +1579,7 @@ await api.fetch('https://overlays.example.com/raid-alert', {
 
 await api.log('info', 'handled ' + ctx.event.eventId);`,
         logs: [
-          '[VM::SAVE_CHECK] Catastrophic RegExp & sandbox escape scan: PASSED',
+          '[VM::SAVE_CHECK] Known risky RegExp & code pattern checks: PASSED (example)',
           '[VM::DEADLINE] Wall-clock deadline armed: maxExecutionMs = 2500',
           '[REDIS::MEMORY] api.recall("raids_today") -> 5 | remember(6, ttl=86400s)',
           '[SSRF::GUARD] overlays.example.com — публичный IP, редиректы проверены',
@@ -1622,7 +1623,7 @@ if ((ctx.event.text || '').indexOf('#BotHiveRelease') !== -1) {
 }`,
         logs: [
           '[RATE::BUDGET] Action "reply" isolated from "tweet" burst budget -> ALLOWED',
-          '[VM::SANDBOX] Host realm isolation verified · Return payload sanitized',
+          '[VM::SANDBOX] Example trace · Return payload sanitized',
           '[ACTION::DONE] like + repost + reply dispatched via BullMQ'
         ]
       },
@@ -1668,7 +1669,7 @@ if (price < 2850 && usdt >= 50) {
     function executeVmTest() {
       const box = document.getElementById('vm-trace-log');
       const status = document.getElementById('vm-status-indicator');
-      status.textContent = 'RUNNING IN VM...';
+      status.textContent = 'REPLAYING DEMO...';
       status.className = 'text-[11px] text-[#FFB000] font-mono';
       box.innerHTML = '';
 
@@ -1680,7 +1681,7 @@ if (price < 2850 && usdt >= 50) {
           item.textContent = line + (rackState.scriptPreset === 'crypto' && idx === lines.length - 1 ? ` [${rackState.tradeMode.toUpperCase()}]` : '');
           box.appendChild(item);
           if (idx === lines.length - 1) {
-            status.textContent = 'PASS (ISOLATED)';
+            status.textContent = 'DEMO COMPLETE';
             status.className = 'text-[11px] text-[#22FF66] font-mono';
           }
         }, idx * 110);
@@ -1882,7 +1883,7 @@ if (price < 2850 && usdt >= 50) {
           <h3 class="font-display font-bold text-base mb-2">Outbound Webhook Sinks (HMAC X-BotHive-Signature + SSRF Protection)</h3>
           <div class="p-3.5 rounded border ${cardCls} text-xs space-y-2">
             <div>• <strong>Targets:</strong> Per-bot or global (<code class="text-amber-500">botId: null</code>) with granular trigger filtering.</div>
-            <div>• <strong>SSRF Hardening:</strong> Private/loopback IPs blocked by default (<code class="text-emerald-500">ALLOW_PRIVATE_WEBHOOK_URLS=false</code>) + <code class="text-sky-400">WEBHOOK_DNS_CHECK</code> against DNS rebinding.</div>
+            <div>• <strong>SSRF Hardening:</strong> Private/loopback IPs blocked by default (<code class="text-emerald-500">ALLOW_PRIVATE_WEBHOOK_URLS=false</code>) + <code class="text-sky-400">WEBHOOK_DNS_CHECK</code> for per-hop DNS checks.</div>
             <div>• <strong>Telemetry:</strong> Tracks last delivery timestamp, HTTP status, error reason and delivery count. Test via <code class="text-amber-500">POST /api/webhooks/:id/test</code>.</div>
           </div>
         `;
@@ -1921,7 +1922,7 @@ if (price < 2850 && usdt >= 50) {
     const PROMETHEUS_22_RULES = [
       { group: 'API & SLO', name: 'BotHiveApiUnreachable / HighErrorRate / SlowP95', expr: 'http_request_duration_seconds p95 & 5xx burn-rate pages' },
       { group: 'Workers', name: 'AllWorkersDown / PlatformWorkerDown', expr: 'bothive_worker_up == 0 across platform consumers' },
-      { group: 'Workers', name: 'WorkerHeapGrowth / SandboxWorkerLeaks', expr: 'Node runtime heap gauge & vm isolate leak detection' },
+      { group: 'Workers', name: 'WorkerHeapGrowth / SandboxWorkerLeaks', expr: 'Node runtime heap gauge & script worker-thread monitoring' },
       { group: 'Resilience', name: 'WorkerReconnectThrashing / UnhealthyBots', expr: 'bothive_bot_reconnect_attempts_total & bothive_bot_health_score < 50' },
       { group: 'Queues & DLQ', name: 'QueueBacklog / HighWait / StuckFailedJobs / DlqBacklog', expr: 'bothive_queue_jobs & bothive_queue_dlq_jobs > threshold' },
       { group: 'Events & Scripts', name: 'EventReplaySpikes / ScriptFailureSpikes', expr: 'rate(bothive_event_replays_total[5m]) & script error rate' },

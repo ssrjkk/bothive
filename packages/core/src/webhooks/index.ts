@@ -215,8 +215,8 @@ function dnsCheckEnabled(): boolean {
  * Full SSRF guard used before delivering a webhook / performing a script fetch.
  * Runs the literal checks and then, unless explicitly disabled, resolves
  * hostnames and rejects any that resolve to private/loopback/metadata
- * addresses. DNS-rebinding-resilient per-hop because callers re-run this on
- * every redirect and each `lookup()` observes the current resolve.
+ * addresses. Callers re-run this on each redirect; this lookup is separate
+ * from the later fetch connection and does not pin the resolved address.
  */
 export async function assertWebhookUrlAllowed(rawUrl: string): Promise<void> {
   if (!isWebhookUrlAllowed(rawUrl)) {

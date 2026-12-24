@@ -63,17 +63,21 @@ This configuration:
 
 ## SSRF hardening
 
-- Webhook targets and script `fetch` URLs are rejected if they resolve to **private / loopback** ranges.
-- `WEBHOOK_DNS_CHECK=true` additionally resolves hostnames and blocks private-IP results (one DNS lookup per delivery).
-- Script `fetch` re-validates **every redirect hop**, so a redirect chain cannot smuggle traffic to an internal host.
+- Webhook targets and script `fetch` URLs are checked against **private / loopback** ranges.
+- DNS checks are enabled by default, resolve hostnames and reject private-IP results; setting `WEBHOOK_DNS_CHECK=false` disables hostname resolution checks and should not be used in production.
+- Script `fetch` re-validates **every redirect hop**. DNS checking is separate from connection establishment; restrict worker egress to approved destinations as defense in depth.
 - `ALLOW_PRIVATE_WEBHOOK_URLS=true` disables these protections — it must never be set in production.
 
 ## Sandbox
 
-- Scripts run in a hardened Node `vm`: no access to the host realm, return values sanitized, infinite loops killed by timeout, per-bot cooldowns.
-- Custom actions execute in a **worker thread** (`env: {}`, no host secrets) so a runaway after an `await` is killed by `worker.terminate()` instead of pinning the process.
-- Heap is capped twice over: the worker thread has `resourceLimits.maxOldGenerationSizeMb` and each `vm.Script` enforces a 64MB context heap via `resourceLimits` — a memory-exhausting script is terminated instead of OOMing the host.
-- Config is validated at save time (catastrophic regexes, sandbox escapes, disallowed webhook URLs) — enforced on normal saves _and_ backup import.
+**Trust boundary:** only reviewed, trusted administrator-authored scripts and filter expressions are supported. [Node's VM](https://nodejs.org/api/vm.html) is not a security boundary and a worker thread is not an isolated OS process. Do not accept arbitrary third-party code.
+
+- VM contexts disable string and WebAssembly code generation; API return values use sanitized wrappers. Synchronous execution has a timeout and scripts can have per-bot cooldowns.
+- Custom actions execute in a worker thread started with an empty environment and a wall-clock timeout. Asynchronous runaways can be terminated without blocking the parent event loop.
+- Custom action threads have a 128 MiB V8 old-generation limit (`Worker.resourceLimits.maxOldGenerationSizeMb`) and a concurrency cap. This does not cap external allocations or total RSS. In-process filters do not have independent heap quotas.
+- Save-time pattern checks screen known unsafe code constructs, risky regexes and disallowed webhook URLs, including backup imports. They do not prove code safety.
+- Untrusted code would require separate least-privilege OS/container isolation with CPU, memory, filesystem and network constraints.
+
 - Backup imports reject payloads from a **newer format version** rather than silently mis-importing them.
 
 ## Transport & headers
@@ -90,8 +94,8 @@ This configuration:
 ## Operator checklist
 
 - [ ] Unique, strong `JWT_SECRET`, `ENCRYPTION_KEY`, `PASSWORD_PEPPER` in `.env` — never committed.
-- [ ] Change the seeded `admin@botfarm.local` / `admin123` password immediately.
-- [ ] Only give `admin` to people who need it; prefer `viewer` for read-only access.
+- [ ] Use the first-admin bootstrap command for production and save the generated password. The fixed local demo seed is not for production.
+- [ ] Only give `admin` to people who need it; prefer `viewer` for read-only access. Run only reviewed administrator-authored scripts and expressions.
 - [ ] Keep `ALLOW_PRIVATE_WEBHOOK_URLS`, `EXPOSE_ERROR_STACK`, `METRICS_OPEN` unset.
 - [ ] Set `TRUST_PROXY=true` exactly when the API is behind a trusted proxy.
 - [ ] Backups (`GET /api/backup/export`) contain encrypted credentials — store the JSON like a secret.

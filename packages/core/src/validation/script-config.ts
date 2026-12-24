@@ -11,15 +11,15 @@ const MAX_DELAY_MS = 300_000;
 const MAX_EXECUTION_MS = 600_000;
 const MAX_PAYLOAD_STRING = 10_000;
 
-// Sandboxes (vm) are not a security boundary on their own. These are the usual
-// escape vectors; the worker also refuses to run code that trips them.
+// Node VM is not a security boundary. These are heuristics for common risky
+// patterns in trusted scripts; the worker also screens them.
 //
 // Note on network patterns: the vm context has no host `fetch`/`require`/`http`
-// globals — scripts reach out only through the sanitized `ctx.api` bridge
+// globals — the intended network API is the sanitized `ctx.api` bridge
 // (safeFetch in the worker). So bare `http`/`https` words (e.g. a URL literal)
 // and `ctx.api.fetch` are allowed; what we block is direct module access via
 // `require`/`import` (which `require(`/`import` already catch) plus the classic
-// escape primitives. Everything else here is a hard-escape vector.
+// escape primitives. The list is not comprehensive and cannot prove code safety.
 export const FORBIDDEN_CODE_PATTERNS = [
   /\bprocess\b/,
   /\brequire\s*\(/,

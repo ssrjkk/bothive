@@ -350,13 +350,16 @@ describe('ScriptEngine', () => {
     expect(api.sendMessage).toHaveBeenCalledWith('1', 'after', expect.anything());
   }, 15000);
 
-  it('kills memory-exhausting custom actions instead of letting them OOM the process', async () => {
+  it('reports a failed allocation-heavy custom action and continues the script', async () => {
     const api = makeApi();
-    engine.register('bot8m', {
+    const onError = vi.fn();
+    const localEngine = new ScriptEngine();
+    localEngine.onScriptError = onError;
+    localEngine.register('bot8m', {
       trigger: 'message',
       actions: [
-        // `a.concat(a)` doubles a string until it exceeds the 64MB vm heap cap;
-        // without resourceLimits this would balloon the worker's heap.
+        // This can reach V8's string limit, the worker's heap limit, or the
+        // execution timeout. It does not prove a per-context heap quota.
         {
           type: 'custom',
           payload: { code: 'let a = "x".repeat(1024); while (true) { a = a.concat(a); }' },
@@ -366,8 +369,9 @@ describe('ScriptEngine', () => {
     });
 
     const start = Date.now();
-    await engine.execute('bot8m', { type: 'message', text: 'x', chatId: 1 }, api);
+    await localEngine.execute('bot8m', { type: 'message', text: 'x', chatId: 1 }, api);
     expect(Date.now() - start).toBeLessThan(15000);
+    expect(onError).toHaveBeenCalledExactlyOnceWith('bot8m');
     expect(api.sendMessage).toHaveBeenCalledWith('1', 'after', expect.anything());
   }, 30000);
   it('webhook actions block private URLs', async () => {

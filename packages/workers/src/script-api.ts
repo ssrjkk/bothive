@@ -1,13 +1,15 @@
 /**
  * Public types for BotHive script authors.
  *
- * Scripts run inside a hardened Node `vm` sandbox and see exactly two globals:
+ * Scripts run in a restricted Node `vm` context, not a security boundary.
+ * Only reviewed, trusted administrator-authored code is supported.
+ * The application exposes these script globals:
  *
  *   - `ctx` — a read-only snapshot of the current run (bot, event, variables,
  *     counters) plus the `api` bridge.
  *   - `api` — the platform actions available to the script. Only the methods
  *     the platform adapter implements are callable; invoking a missing action
- *     fails the script safely.
+ *     fails the action.
  *
  * Generated editor declarations live in docs/script-api.d.ts (regenerate with
  * `npm run script:types` — this file is the source of truth).
