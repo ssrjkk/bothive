@@ -85,16 +85,6 @@ function getDlq(platform: string): Queue {
   return queue;
 }
 
-/** Cached webhook delivery queue for DLQ replays (never re-create per call). */
-let webhookQueue: Queue | undefined;
-
-function getWebhookQueue(): Queue {
-  if (!webhookQueue) {
-    webhookQueue = new Queue(WEBHOOK_QUEUE_NAME, { connection, telemetry });
-  }
-  return webhookQueue;
-}
-
 function toDlqView(platform: string, job: Job): DeadLetterJobView {
   const data = (job.data ?? {}) as {
     name?: unknown;
@@ -167,11 +157,21 @@ export async function pruneDeadLetterJobs(cutoff: Date, maxPerPlatform = 1000): 
 export async function replayDeadLetterJob(
   platform: string,
   jobId: string,
-): Promise<{ ok: boolean; reason?: string }> {
+): Promise<{ ok: boolean; reason?: string; code?: 'REPLAY_UNAVAILABLE' }> {
   if (!DLQ_NAMES[platform]) return { ok: false, reason: `Unknown DLQ platform: ${platform}` };
   const dlq = getDlq(platform);
   const job = await dlq.getJob(jobId);
   if (!job) return { ok: false, reason: 'Dead-letter job not found' };
+
+  // The delivery queue has a different job contract from platform workers.
+  // Do not claim success, enqueue a malformed delivery, or remove the record.
+  if (platform === 'webhook') {
+    return {
+      ok: false,
+      code: 'REPLAY_UNAVAILABLE',
+      reason: 'Webhook replay unavailable; dead-letter record retained',
+    };
+  }
 
   const data = (job.data ?? {}) as {
     name?: unknown;
@@ -185,7 +185,7 @@ export async function replayDeadLetterJob(
 
   let target: Queue;
   try {
-    target = platform === 'webhook' ? getWebhookQueue() : getQueue(platform);
+    target = getQueue(platform);
   } catch {
     return { ok: false, reason: 'Target queue not found' };
   }
@@ -212,7 +212,7 @@ export async function replayDeadLetterJob(
   return { ok: true };
 }
 
-/** Replays every dead-lettered job on every platform DLQ. */
+/** Attempts replay; unavailable jobs remain in their DLQ and count as failed. */
 export async function replayAllDeadLetterJobs(): Promise<{ replayed: number; failed: number }> {
   let replayed = 0;
   let failed = 0;
