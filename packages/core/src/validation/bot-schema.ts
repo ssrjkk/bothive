@@ -282,8 +282,29 @@ export const CreateScriptSchema = z.object({
   enabled: z.boolean().optional(),
 });
 
+// The dashboard and database call the OAuth client secret "secret", while
+// worker credentials also support "clientSecret". Keep both accepted instead
+// of letting Zod strip the dashboard field and silently break OAuth.
+const AccountCredentialsSchema = BotCredentialsSchema.extend({
+  secret: z.string().optional(),
+});
+
 export const CreateAccountSchema = z.object({
-  name: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
   platform: PlatformSchema,
-  credentials: BotCredentialsSchema.optional(),
+  credentials: AccountCredentialsSchema.optional(),
+});
+
+const nullableCredential = z.string().nullable().optional();
+export const UpdateAccountSchema = CreateAccountSchema.partial().extend({
+  credentials: AccountCredentialsSchema.extend({
+    token: nullableCredential,
+    clientId: nullableCredential,
+    secret: nullableCredential,
+    clientSecret: nullableCredential,
+    refreshToken: nullableCredential,
+    accessToken: nullableCredential,
+    apiKey: nullableCredential,
+    apiSecret: nullableCredential,
+  }).optional(),
 });

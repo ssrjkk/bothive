@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { CreateAccountSchema, PlatformSchema, encryptCredential } from '@bothive/core';
+import { CreateAccountSchema, UpdateAccountSchema, encryptCredential } from '@bothive/core';
 import { parsePage } from '../utils/query.js';
 import { requireAuth } from '../utils/auth-hook.js';
 import {
@@ -45,7 +45,17 @@ function flattenCredentials(credentials?: Record<string, unknown>): Record<strin
   const data: Record<string, unknown> = {};
   if (!credentials) return data;
   for (const field of CREDENTIAL_FIELDS) {
-    const value = credentials[field];
+    // Preserve the submitted canonical value, including explicit null clears;
+    // only fall back to the API alias when the canonical field is absent.
+    const canonical = credentials[field];
+    const value =
+      canonical !== undefined
+        ? canonical
+        : field === 'secret'
+          ? credentials.clientSecret
+          : field === 'token'
+            ? credentials.accessToken
+            : undefined;
     if (typeof value === 'string' && value.length > 0) {
       data[field] = encryptCredential(value);
     } else if (value === null) {
@@ -181,46 +191,33 @@ export async function accountRoutes(app: FastifyInstance) {
     });
     if (!account) return sendNotFound(reply);
 
-    if (request.body.platform !== undefined) {
-      const platformParsed = PlatformSchema.safeParse(request.body.platform);
-      if (!platformParsed.success) {
-        return reply.status(422).send({
-          success: false,
-          error: { code: 'VALIDATION_ERROR', message: 'Invalid platform' },
-        });
-      }
-      if (request.body.platform !== account.platform && account._count.bots > 0) {
-        return reply.status(409).send({
-          success: false,
-          error: {
-            code: 'CONFLICT',
-            message: 'Cannot change platform while the account has bots',
-          },
-        });
-      }
+    const parsed = UpdateAccountSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(422).send({
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid input',
+          details: parsed.error.flatten().fieldErrors,
+        },
+      });
+    }
+
+    const { name, platform, credentials } = parsed.data;
+    if (platform !== undefined && platform !== account.platform && account._count.bots > 0) {
+      return reply.status(409).send({
+        success: false,
+        error: {
+          code: 'CONFLICT',
+          message: 'Cannot change platform while the account has bots',
+        },
+      });
     }
 
     const data: Record<string, unknown> = {};
-    if (request.body.name !== undefined) {
-      if (
-        typeof request.body.name !== 'string' ||
-        request.body.name.trim().length === 0 ||
-        request.body.name.length > 100
-      ) {
-        return reply.status(422).send({
-          success: false,
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'name must be a non-empty string of at most 100 characters',
-          },
-        });
-      }
-      data.name = request.body.name.trim();
-    }
-    if (request.body.platform !== undefined) data.platform = request.body.platform;
-    if (request.body.credentials) {
-      Object.assign(data, flattenCredentials(request.body.credentials));
-    }
+    if (name !== undefined) data.name = name;
+    if (platform !== undefined) data.platform = platform;
+    Object.assign(data, flattenCredentials(credentials));
 
     const updated = await request.prisma.account.update({
       where: ownerScopedUnique(ownerId, request.params.id),
