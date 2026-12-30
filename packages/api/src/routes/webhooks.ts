@@ -51,8 +51,12 @@ function fieldErrors(body: Partial<WebhookBody>): Record<string, string> | null 
     return { url: 'must be a valid http(s) URL' };
   if (body.events === undefined || !validateEvents(body.events))
     return { events: `must be a non-empty subset of ${WEBHOOK_EVENT_TYPES.join(', ')}` };
-  if (body.botId !== undefined && body.botId !== null && typeof body.botId !== 'string')
-    return { botId: 'must be a string or null' };
+  if (
+    body.botId !== undefined &&
+    body.botId !== null &&
+    (typeof body.botId !== 'string' || body.botId.trim().length === 0)
+  )
+    return { botId: 'must be a non-empty string or null' };
   if (body.secret !== undefined && body.secret !== null && typeof body.secret !== 'string')
     return { secret: 'must be a string or null' };
   if (body.enabled !== undefined && typeof body.enabled !== 'boolean')

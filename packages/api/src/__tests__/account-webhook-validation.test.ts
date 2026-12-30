@@ -17,6 +17,8 @@ describe('account and webhook request validation', () => {
   type MutationInput = { data: Record<string, unknown> };
   const accountCreate = vi.fn(async ({ data }: MutationInput) => ({ id: 'a1', ...data }));
   const accountUpdate = vi.fn(async ({ data }: MutationInput) => ({ id: 'a1', ...data }));
+  const botFind = vi.fn(async () => null);
+  const webhookCreate = vi.fn(async ({ data }: MutationInput) => ({ id: 'w2', ...data }));
   const webhookUpdate = vi.fn(async ({ data }: MutationInput) => ({ id: 'w1', ...data }));
   const count = async () => 0;
 
@@ -39,9 +41,10 @@ describe('account and webhook request validation', () => {
               _count: { bots: 0 },
             }),
           },
-          bot: { count },
+          bot: { count, findUnique: botFind },
           webhook: {
             count,
+            create: webhookCreate,
             findUnique: async () => ({
               id: 'w1',
               name: 'W',
@@ -116,6 +119,34 @@ describe('account and webhook request validation', () => {
     });
     expect(res.statusCode).toBe(422);
     expect(accountUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '   '])('rejects blank webhook bot IDs on create or update', async (botId) => {
+    const create = await app.inject({
+      method: 'POST',
+      url: '/webhooks',
+      payload: { name: 'Fixture', url: 'https://example.com/hook', events: ['message'], botId },
+    });
+    const update = await app.inject({
+      method: 'PATCH',
+      url: '/webhooks/w1',
+      payload: { botId },
+    });
+    expect(create.statusCode).toBe(422);
+    expect(update.statusCode).toBe(422);
+    expect(botFind).not.toHaveBeenCalled();
+    expect(webhookCreate).not.toHaveBeenCalled();
+    expect(webhookUpdate).not.toHaveBeenCalled();
+  });
+
+  it('keeps null as the explicit all-bots selection', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/webhooks/w1',
+      payload: { botId: null },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(webhookUpdate.mock.calls[0][0].data).toMatchObject({ botId: null });
   });
 
   it.each([
