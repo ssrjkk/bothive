@@ -12,6 +12,7 @@ export {
   ScriptTriggerSchema,
   CreateScriptSchema,
   CreateAccountSchema,
+  UpdateAccountSchema,
 } from './bot-schema.js';
 export { validateScriptConfig, FORBIDDEN_CODE_PATTERNS } from './script-config.js';
 export { ProxyTypeSchema, CreateProxySchema, UpdateProxySchema } from './proxy-schema.js';

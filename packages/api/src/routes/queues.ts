@@ -39,9 +39,13 @@ export async function queueRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const result = await replayDeadLetterJob(request.params.platform, request.params.id);
       if (!result.ok) {
-        return reply.status(404).send({
+        const unavailable = result.code === 'REPLAY_UNAVAILABLE';
+        return reply.status(unavailable ? 409 : 404).send({
           success: false,
-          error: { code: 'NOT_FOUND', message: result.reason ?? 'Dead-letter job not found' },
+          error: {
+            code: unavailable ? 'REPLAY_UNAVAILABLE' : 'NOT_FOUND',
+            message: result.reason ?? 'Dead-letter job not found',
+          },
         });
       }
       return { success: true, message: 'Dead-letter job replayed' };

@@ -39,15 +39,24 @@ function validateEvents(value: string[]): boolean {
   );
 }
 
+function isBodyObject(body: unknown): body is Record<string, unknown> {
+  return body !== null && typeof body === 'object' && !Array.isArray(body);
+}
+
 function fieldErrors(body: Partial<WebhookBody>): Record<string, string> | null {
+  if (!isBodyObject(body)) return { body: 'must be a JSON object' };
   if (body.name === undefined || typeof body.name !== 'string' || body.name.trim().length === 0)
     return { name: 'must be a non-empty string' };
   if (body.url === undefined || typeof body.url !== 'string' || !validateUrl(body.url))
     return { url: 'must be a valid http(s) URL' };
   if (body.events === undefined || !validateEvents(body.events))
     return { events: `must be a non-empty subset of ${WEBHOOK_EVENT_TYPES.join(', ')}` };
-  if (body.botId !== undefined && body.botId !== null && typeof body.botId !== 'string')
-    return { botId: 'must be a string or null' };
+  if (
+    body.botId !== undefined &&
+    body.botId !== null &&
+    (typeof body.botId !== 'string' || body.botId.trim().length === 0)
+  )
+    return { botId: 'must be a non-empty string or null' };
   if (body.secret !== undefined && body.secret !== null && typeof body.secret !== 'string')
     return { secret: 'must be a string or null' };
   if (body.enabled !== undefined && typeof body.enabled !== 'boolean')
@@ -155,6 +164,16 @@ export async function webhookRoutes(app: FastifyInstance) {
       });
       if (!existing) return sendNotFound(reply);
 
+      if (!isBodyObject(request.body)) {
+        return reply.status(422).send({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid input',
+            details: { body: 'must be a JSON object' },
+          },
+        });
+      }
       const body = { ...existing, ...request.body } as WebhookBody;
       const invalid = fieldErrors(body);
       if (invalid)
@@ -179,7 +198,7 @@ export async function webhookRoutes(app: FastifyInstance) {
       }
 
       const data: Record<string, unknown> = {};
-      if (request.body.name !== undefined) data.name = request.body.name;
+      if (request.body.name !== undefined) data.name = request.body.name.trim();
       if (request.body.url !== undefined) data.url = request.body.url;
       if (request.body.events !== undefined) data.events = request.body.events;
       if (request.body.botId !== undefined) data.botId = request.body.botId;
